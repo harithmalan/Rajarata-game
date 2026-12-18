@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rajarata</title>
+<meta name="claude:search" content="Rajarata is an isometric real-time strategy game set on a tropical Sri Lankan island, from Anuradhapura through Kandy, colonial Ceylon and modern Lanka to the year 3000. Players farm, fish, mine gems, upgrade every building, build schools, builder huts and hospitals, perform five Thovil rituals with drumming and chants, and field elephants, cannons, tanks, armoured trucks and gunships against a smarter AI. Includes skirmish with changing start positions, survival, challenges and seven Lanka's Story scenarios such as Kashyapa's Rock, Battle of Danture and Rails to the Hills.">
+<meta name="theme-color" content="#174d6e">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Build a kingdom through six eras of Sri Lanka. A free strategy game with online team battles.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png">
+  <script type="module" crossorigin src="./assets/index-CkEMLffw.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DdT5Q8RA.css">
+<link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-food" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-wood" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-stone" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-gem" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-pop" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-worker" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-soldier" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-archer" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-rider" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-elephant" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-cannon" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-palace" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-house" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-store" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-paddy" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-wewa" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-barracks" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-stable" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-tower" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-heal" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-market" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="-96" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-cinnamon" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-tea" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-foundry" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-landmark" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-sigiriya" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-samudra" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-kpalace" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-ninearch" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-lotus" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-spire" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-truck" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-tank" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-heli" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-school" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="-120" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-hospital" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-radar" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-fire" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-bolt" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-scroll" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16v2H4zM9 3h6v3H9zM6 8h12l-1 13H7z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 4h2v16h-2zM4 11h16v2H4z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c1-5 5-7.5 9-7.5s8 2.5 9 7.5z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 22 3 11h5V2h8v9h5z"/></symbol>
+
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><circle cx="17" cy="9" r="3.2" opacity=".7"/><path d="M1 21c0-5 3-7.5 7-7.5s7 2.5 7 7.5z"/><path d="M16.5 21c0-3-.8-5.400-2.300-7 4.500-1.200 8.800 1 8.800 7z" opacity=".7"/></symbol>
+<symbol id="i-hammer" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-sword" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-amove" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="2.2"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17L20.5 12z"/></symbol>
+<symbol id="i-ff" viewBox="0 0 24 24"><path d="M1.5 5v14L11.5 12zM12 5v14L22 12z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.5c1.5 2 1.5 5 0 7M19 5.5c3 3.5 3 9.5 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-clock" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-skull" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-trophy" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-star" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-flag" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 3"/></symbol>
+<symbol id="i-army" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-up" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-heart" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-wave" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M14 2.5h6.5V9z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M2 12 12 3l10 9h-3v9h-5v-6h-4v6H5v-9z"/></symbol>
+<symbol id="i-crown" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-sun" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-moon" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-rain" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M9 9.2a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.8v.7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.5" fill="#fff"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4c3-1 6-1 9 1v16c-3-2-6-2-9-1zM22 4c-3-1-6-1-9 1v16c3-2 6-2 9-1z"/></symbol>
+<symbol id="i-wall" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-gate" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-96" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-fish" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-buffalo" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-mask" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-boat" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-72" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-lighthouse" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-indhall" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-bell" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-shield" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 1a7 7 0 0 1 7 7c0 5-7 14-7 14S5 13 5 8a7 7 0 0 1 7-7z"/><circle cx="12" cy="8" r="2.6" fill="#fff"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M3 2h11v6h-2V4H5v16h7v-4h2v6H3z"/><path d="M10 11h8V7l5 5-5 5v-4h-8z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 3l12-2v14.5a3.5 3.5 0 1 1-2-3.2V6l-8 1.3v10.2A3.5 3.5 0 1 1 9 14.3z"/></symbol>
+<symbol id="i-palm" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-axe" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-bow" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-conch" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="0" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-drum" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="0" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-festival" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-hero" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-leaf" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-24" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-flower" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-48" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-relic" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="-48" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-bodhi" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-angam" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-144" y="-144" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-fighter" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-168" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+<symbol id="i-king" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-192" y="-168" width="240" height="192" preserveAspectRatio="none"/></symbol>
+</defs></svg>
+
+<canvas id="cv" style="position:fixed;inset:0;touch-action:none;display:block"></canvas>
+
+<div id="hud" hidden>
+  <div class="pill pn" id="h-res">
+    <div class="chip c-food" title="Food"><svg class="i"><use href="#i-food"/></svg><span id="r-food">0</span><small id="rt-food"></small></div>
+    <div class="chip c-wood" title="Wood"><svg class="i"><use href="#i-wood"/></svg><span id="r-wood">0</span><small id="rt-wood"></small></div>
+    <div class="chip c-stone" title="Stone"><svg class="i"><use href="#i-stone"/></svg><span id="r-stone">0</span><small id="rt-stone"></small></div>
+    <div class="chip c-gem" title="Gems"><svg class="i"><use href="#i-gem"/></svg><span id="r-gem">0</span><small id="rt-gem"></small></div>
+    <div class="chip c-pop" id="c-pop" title="Population"><svg class="i"><use href="#i-pop"/></svg><span id="r-pop">0</span></div>
+    <i class="hsep"></i>
+    <div class="chip" id="h-era" title="Era"><span class="era" id="r-era">I</span><b id="r-eran">Anuradhapura</b><span id="h-wx" class="sun"><svg class="i"><use href="#i-sun"/></svg></span></div>
+    <i class="hsep"></i>
+    <div class="chip" id="h-wave" title="Time"><svg class="i"><use href="#i-clock"/></svg><span>0:00</span></div>
+  </div>
+  <div class="pill pn" id="h-right">
+    <button class="hb" id="b-ppl" title="Players" hidden><svg class="i"><use href="#i-users"/></svg></button>
+    <button class="hb" id="b-idle" title="Idle villager (.)"><svg class="i"><use href="#i-worker"/></svg><b id="n-idle" hidden>0</b></button>
+    <button class="hb" id="b-army" title="Select army (Q)"><svg class="i"><use href="#i-army"/></svg></button>
+    <button class="hb" id="b-box" title="Box select"><svg class="i"><use href="#i-box"/></svg></button>
+    <button class="hb" id="b-speed" title="Speed"><svg class="i"><use href="#i-play"/></svg></button>
+    <button class="hb" id="b-menu" title="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+  </div>
+</div>
+<div id="banner" class="pn"></div>
+<div id="left"><div id="buffs"></div><div id="quest" hidden></div><div id="feed"></div></div>
+<div id="items" hidden></div>
+<div id="guide" hidden></div>
+<div id="spire" class="pn" hidden></div>
+<div id="tip" class="pn" hidden></div>
+
+<div id="bar" hidden>
+  <canvas id="mm" class="pn"></canvas>
+  <div id="side"><div id="selp" class="pn"></div><div id="cmdw"><div id="tabs"></div><div id="cmds" class="pn"></div></div></div>
+</div>
+<div id="acts" class="pn"></div>
+<div id="tut" hidden><div id="tut-hole" hidden></div><div id="tut-hand" hidden><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+ <div id="tut-box" class="pn"><span id="tut-face"></span><div style="flex:1;min-width:0"><div class="who">The storyteller</div><div class="txt" id="tut-txt"></div><div class="row"><span class="step" id="tut-step"></span><button class="btn go" id="tut-next">Next<svg class="i"><use href="#i-next"/></svg></button><button class="skip" id="tut-skip">Skip tutorial</button></div></div></div></div>
+<button id="god" class="pn" hidden title="God mode is on · tap to turn off"><svg class="i"><use href="#i-bolt"/></svg>GOD</button>
+
+
+<section class="screen" id="s-title" hidden>
+  <button id="t-ruler" class="pn" title="Change ruler"><svg class="i"><use href="#i-crown"/></svg><span id="t-rname"></span></button>
+  <div class="tbtns"><button class="btn" id="t-tut" title="Tutorial"><svg class="i"><use href="#i-school"/></svg></button><button class="btn" data-go="intro" title="Story"><svg class="i"><use href="#i-book"/></svg></button><button class="btn" data-go="help" title="How to play"><svg class="i"><use href="#i-help"/></svg></button><button class="btn" id="t-mus" title="Music"><svg class="i"><use href="#i-music"/></svg></button><button class="btn" id="t-snd" title="Sound"><svg class="i"><use href="#i-sound"/></svg></button></div>
+  <div class="tcard pn">
+    <h1 class="logo">RAJARATA</h1>
+    <div class="sinh">රජරට</div>
+    <div class="tag">From Anuradhapura to the year 3000</div>
+    <div class="eras" id="t-eras"></div>
+    <button class="btn go" id="t-cont" hidden><svg class="i"><use href="#i-play"/></svg><span></span></button>
+    <div class="tmenu">
+      <button class="btn go" data-go="online"><svg class="i"><use href="#i-users"/></svg>Play online</button>
+      <button class="btn" data-go="skirmish"><svg class="i"><use href="#i-sword"/></svg>Skirmish</button>
+      <button class="btn" data-go="story"><svg class="i"><use href="#i-scroll"/></svg>Lanka's Story</button>
+      <button class="btn" data-go="survival"><svg class="i"><use href="#i-wave"/></svg>Survival</button>
+      <button class="btn" data-go="challenges"><svg class="i"><use href="#i-star"/></svg>Challenges</button>
+      <button class="btn" data-go="records"><svg class="i"><use href="#i-trophy"/></svg>Records</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-cine" hidden>
+  <video id="cin-vid" playsinline muted preload="none" disablepictureinpicture hidden></video>
+  <div class="cb"></div>
+  <div id="cin-cap"></div>
+  <div class="cb"><div id="cin-tell" class="tell"></div><button class="btn" id="cin-skip">Skip<svg class="i"><use href="#i-next"/></svg></button></div>
+</section>
+<section class="screen" id="s-start" hidden style="justify-content:center;background:rgba(10,25,35,.55)">
+  <div class="tcard pn" style="max-width:520px"><h1 class="logo">RAJARATA</h1><div class="sinh">රජරට</div><div class="tag">From Anuradhapura to the year 3000</div>
+  <button class="btn go" id="st-go" style="width:100%;font-size:22px"><svg class="i"><use href="#i-play"/></svg>Begin the story</button><button class="btn" id="st-skip" style="width:100%">Skip to menu</button></div>
+</section>
+<section class="screen" id="s-intro" hidden>
+  <div class="ican pn"><div id="ic-body" class="slide"></div><div class="dots" id="ic-dots"></div>
+    <div class="acts" style="width:100%"><button class="btn" id="ic-skip">Skip</button><button class="btn go" id="ic-next">Next<svg class="i"><use href="#i-next"/></svg></button></div></div>
+</section>
+
+<section class="screen" id="s-help" hidden><div class="wrap">
+  <div class="top"><button class="back pn" data-go="title" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2><svg class="i"><use href="#i-help"/></svg>How to play</h2></div>
+  <div id="help"></div>
+</div></section>
+
+<section class="screen" id="s-skirmish" hidden><div class="wrap">
+  <div class="top"><button class="back pn" data-go="title" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2><svg class="i"><use href="#i-sword"/></svg>Skirmish</h2></div>
+  <div class="mpk" id="maps"></div>
+  <div class="sizes" id="sizes"></div>
+  <div class="diff" id="diffs"></div>
+  <div class="card pn muted" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><svg class="i" style="width:26px;height:26px;color:var(--p2)"><use href="#i-palace"/></svg>Destroy the rival palace, or raise the Sky Spire and hold it for 2 minutes</div>
+</div></section>
+
+<section class="screen" id="s-survival" hidden><div class="wrap">
+  <div class="top"><button class="back pn" data-go="title" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2><svg class="i"><use href="#i-wave"/></svg>Survival</h2></div>
+  <div class="card pn" style="display:flex;flex-direction:column;gap:14px">
+    <div class="goalline" style="font-size:17px"><svg class="i" style="color:var(--p2)"><use href="#i-wave"/></svg>3 minutes to build up. Raiders then land on your beaches; the next wave only starts counting down once you clear the last one<svg class="i" style="color:var(--p1);margin-left:10px"><use href="#i-palace"/></svg>Keep your palace</div>
+    <div class="med3"><span><i class="medal m1"></i>Wave 5</span><span><i class="medal m2"></i>Wave 10</span><span><i class="medal m3"></i>Wave 15</span><span id="sv-best"></span></div>
+    <button class="btn go" id="sv-go"><svg class="i"><use href="#i-play"/></svg>Start</button>
+  </div>
+</div></section>
+
+<section class="screen" id="s-load">
+  <div id="l-pic"></div>
+  <div class="l-top"><h1 class="logo">RAJARATA</h1><div class="sinh">රජරට</div></div>
+  <div class="lwrap">
+    <div class="tell"><span id="l-face"></span><p id="l-tip"></p></div>
+    <div class="lbar"><i id="l-bar"></i></div><div id="l-stat">Loading…</div>
+  </div>
+</section>
+
+<section class="screen" id="s-login" hidden><div class="lcard pn" id="l-card"></div></section>
+
+<section class="screen" id="s-story" hidden><div class="wrap">
+  <div class="top"><button class="back pn" data-go="title" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2><svg class="i"><use href="#i-scroll"/></svg>Lanka's Story</h2></div>
+  <div class="tell card pn" id="st-tell"></div>
+  <div class="sgrid" id="sts"></div>
+  <p style="margin:0;font-size:13px;color:#fff">Scenes inspired by moments in Sri Lanka's history, simplified for play.</p>
+</div></section>
+
+<section class="screen" id="s-challenges" hidden><div class="wrap">
+  <div class="top"><button class="back pn" data-go="title" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2><svg class="i"><use href="#i-star"/></svg>Challenges</h2></div>
+  <div class="cgrid" id="chs"></div>
+</div></section>
+
+<section class="screen" id="s-records" hidden><div class="wrap">
+  <div class="top"><button class="back pn" data-go="title" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2><svg class="i"><use href="#i-trophy"/></svg>Records</h2></div>
+  <div class="cgrid" id="recs"></div>
+  <p style="margin:0;font-size:13px;color:#fff">Rival kingdoms in the tables are made up for the game.</p>
+</div></section>
+
+<section class="screen" id="s-pause" hidden><div class="wrap" style="max-width:420px">
+  <div class="top"><h2><svg class="i"><use href="#i-pause"/></svg><span id="p-title">Paused</span></h2></div>
+  <button class="btn go" id="p-res"><svg class="i"><use href="#i-play"/></svg>Resume</button>
+  <button class="btn" id="p-help"><svg class="i"><use href="#i-help"/></svg>How to play</button>
+  <button class="btn" id="p-rst"><svg class="i"><use href="#i-retry"/></svg>Restart</button>
+  <button class="btn" id="p-mus"><svg class="i"><use href="#i-music"/></svg>Music</button>
+  <button class="btn" id="p-snd"><svg class="i"><use href="#i-sound"/></svg>Sound</button>
+  <button class="btn" id="p-god" title="For testing: endless resources, instant building, no damage, full map"><svg class="i"><use href="#i-bolt"/></svg>God mode</button>
+  <button class="btn" id="p-quit"><svg class="i"><use href="#i-home"/></svg>Quit</button>
+</div></section>
+
+<section class="screen" id="s-result" hidden><div class="wrap" id="result"></div></section>
+<canvas id="confetti" hidden></canvas>
+<div id="ppl" class="pn" hidden></div>
+<div id="netmsg" class="pn" hidden><svg class="i"><use href="#i-clock"/></svg><span></span></div>
+<section class="screen" id="s-online" hidden><div class="wrap" style="max-width:720px">
+  <div class="top"><button class="back pn" data-go="title" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2><svg class="i"><use href="#i-users"/></svg>Play online</h2></div>
+  <div class="ongrid">
+    <div class="card pn"><div class="h3">Play with friends</div><button class="btn go" id="on-create"><svg class="i"><use href="#i-plus"/></svg>Create a room</button>
+      <label class="lbl" for="on-code">Have a room code?</label><div class="coderow"><input id="on-code" placeholder="CODE" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="btn" id="on-join">Join</button></div></div>
+    <div class="card pn"><div class="h3">Meet new rivals</div><p class="muted">Join an open public room, or open one and wait for others.</p><button class="btn" id="on-quick"><svg class="i"><use href="#i-sword"/></svg>Quick match</button></div>
+  </div>
+  <div id="on-msg" role="status"></div>
+</div></section>
+<section class="screen" id="s-room" hidden><div class="wrap">
+  <div class="top"><button class="back pn" id="rm-back" aria-label="Leave room"><svg class="i"><use href="#i-back"/></svg></button><h2><small id="rm-kind">Room code</small><span id="rm-code"></span></h2><button class="btn" id="rm-share"><svg class="i"><use href="#i-users"/></svg><span>Invite friends</span></button></div>
+  <div class="rmgrid"><div class="rmleft"><div id="rm-size" class="sizes"><button class="btn" data-z="1v1">1 v 1</button><button class="btn" data-z="2v2">2 v 2</button><button class="btn" data-z="3v3">3 v 3</button><button class="btn" data-z="4v4">4 v 4</button><button class="btn" data-z="ffa">Free for all</button></div><div id="rm-slots"></div><button class="btn" id="rm-add"><svg class="i"><use href="#i-plus"/></svg>Add a seat</button></div>
+  <div class="rmright"><div class="mpk" id="rm-maps"></div></div></div>
+  <div class="rmbar pn"><span id="rm-note"></span><button class="btn go" id="rm-go"><svg class="i"><use href="#i-play"/></svg>Start</button></div>
+</div></section>
+<div id="rotate"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="8" height="14" rx="1.6"/><rect x="9" y="13" width="13" height="8" rx="1.6" fill="currentColor"/><path d="M14 4.5a6 6 0 0 1 5 5.2M16.8 8l2.2 2 1.8-2.4"/></svg><b>Turn your phone sideways</b><span>Rajarata is played in landscape</span></div>
+</body></html>
