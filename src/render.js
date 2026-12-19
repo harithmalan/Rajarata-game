@@ -58,6 +58,22 @@ function drawBadge(u, time) {
 }
 
 /* ---------- render ---------- */
+/* does building b hide any of the people in L that were drawn before it? */
+function covers(b, L, out) {
+  const d = BL[b.type];
+  if (d.flat) return;
+  const [bx, by] = iso(ecx(b), ecy(b)),
+    w = b.s * 31,
+    hh = d.lm ? Math.min(180, b.s * 55) : b.type == 'tower' ? 64 : d.wall ? 26 : 44,
+    top = by - b.s * 16 - hh;
+  for (const u of L) {
+    if (out.has(u)) continue;
+    const [ux, uy0] = iso(u.x, u.y),
+      uy = uy0 - 14,
+      dx = Math.abs(ux - bx);
+    if (dx < w * 0.92 && uy > top + 6 && uy < by + b.s * 16 - dx / 2 - 4) out.add(u);
+  }
+}
 function render(time) {
   unitTick(time);
   set_c(ctx);
@@ -164,6 +180,9 @@ function render(time) {
   for (const r of G.relics) if (inView(r.x, r.y) && G.exp[idx(r.x, r.y)]) objs.push({ k: r.x + r.y, r });
   festDraw((k, x, y, h, kind, i, team) => inView(x, y) && objs.push({ k, f: { x, y, h, kind, i, team } }));
   objs.sort((a, b) => a.k - b.k);
+  // people drawn so far, so that a building in front of them can be noticed
+  const du = [],
+    hid = new Set();
   for (const o of objs) {
     if (o.t) drawResFast(o.t, time);
     else if (o.d) o.d.k == 'volcano' ? drawVolcano(o.d, time) : drawDeco(o.d, time);
@@ -171,8 +190,28 @@ function render(time) {
     else if (o.r) drawRelic(o.r, time);
     else if (o.f) festSprite(o.f, time);
     else if (o.a) drawCrit(o.a, time);
-    else if (o.e.kind == 'b') drawBld(o.e, time);
-    else drawUnit(o.e, time);
+    else if (o.e.kind == 'b') {
+      drawBld(o.e, time);
+      if (du.length) covers(o.e, du, hid);
+    } else {
+      drawUnit(o.e, time);
+      if (!isAir(o.e) && o.e.type != 'boat') du.push(o.e);
+    }
+  }
+  // whoever stands behind a building shows through it as a ghost
+  for (const u of hid) {
+    const [ix, iy] = feet(u);
+    c.save();
+    c.globalAlpha = 0.5;
+    drawUnit(u, time);
+    c.restore();
+    c.strokeStyle = tcol(u.team);
+    c.globalAlpha = 0.9;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.ellipse(ix, iy, 11, 5.2, 0, 0, 7);
+    c.stroke();
+    c.globalAlpha = 1;
   }
   for (const p of G.proj) {
     const [ix, iy] = iso(p.x, p.y),

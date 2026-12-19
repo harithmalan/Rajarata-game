@@ -11,12 +11,16 @@ import { pagesDone } from './sprites.js';
 
 /* ---------- loading screen: the storyteller talks while the pictures arrive ---------- */
 const TIPS = [
+  ['Send a scout out early. Quick feet find treasures, cities and enemy camps long before an army does.', 'look'],
+  ['A Vedarala with herbs walking behind your soldiers keeps them fighting much longer.', 'calm'],
   ['Every home has beds for six people. A kingdom without homes stops growing.', 'calm'],
   ['When you hear the war horn, ring the palace bell. Your villagers will hide inside.', 'war'],
   ['The Thovil ground holds its rituals with drums and masks. Even Mahasona fears them.', 'wow'],
   ['Kings once built a palace on top of Sigiriya, the Lion Rock. Can you imagine carrying the bricks?', 'smile'],
   ['Parakrama Samudra is so wide that people called it a sea.', 'look'],
   ['Give a building its third level and the roof gets a trim of gold.', 'proud'],
+  ['Dig spike pits where raiders come in. They never see them until it is too late.', 'stern'],
+  ['Enemy at the gate? Buy Mason\'s lime at the market and your walls take half the damage.', 'war'],
   ['A spear cannot reach the sky. Against aircraft you need archers, towers and guns.', 'stern'],
   ['Tea and cinnamon once brought ships from half the world. They still fill a treasury with gems.', 'think'],
   ['Something shines in the grass? Send a soldier. Old kings hid their treasures everywhere.', 'look'],

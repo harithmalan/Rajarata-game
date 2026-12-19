@@ -134,6 +134,13 @@ def fighter(o, kind):
         base = dict(hl=(.2, .28, 1.02), bu=(.35, 0, .93), bf=(.93, 0, -.35))
         aim = dict(hl=(.54, .08, 1.43), hr=(.06, -.13, 1.46), pull=1, er=(-.4, -1, .25), tw=.12)
         atk = [dict(aim, pull=0, hr=(-.04, -.2, 1.5)), dict(aim, pull=0, hr=(-.02, -.22, 1.42)), dict(aim, hr=(.26, -.06, 1.44), pull=.4), aim]
+    elif kind == 'heal':
+        # the healer: a pot or bag in the left hand, both hands go forward to treat a wound
+        base = dict(hl=(.26, .2, 1.02), hr=(.18, -.24, .98), td=(.1, 0, 1))
+        atk = [dict(hr=(.46, -.1, 1.22), hl=(.4, .16, 1.12), lean=.26, nod=.18, crouch=.06),
+               dict(hr=(.54, -.04, 1.08), hl=(.44, .14, 1.06), lean=.36, nod=.24, crouch=.1),
+               dict(hr=(.5, -.14, 1.18), hl=(.42, .16, 1.1), lean=.3, nod=.2, crouch=.08),
+               dict(hr=(.3, -.2, 1.06), hl=(.32, .18, 1.04), lean=.14, nod=.08)]
     stand = dict(fl=(.16, 0), fr=(-.16, 0), bob=-.03)
     F = [('idle', dict(base, fl=(.05, 0), fr=(-.06, 0)))]
     F += [('walk', dict(walk(t), **base)) for t in [i / 6 for i in range(6)]]
@@ -892,6 +899,48 @@ def whip(b, H, P, D):  # ethunu kaduwa, the sword that bends like a whip
         e = d.cross(f).normalized() * .05 * j
         c = P.get('curl', .25) * (1 + .25 * j)
         b.tube([h + e * t + d * (.08 + .95 * t) + f * c * math.sin(t * 5) * t for t in [i / 12 for i in range(13)]], [.017] * 9 + [.014, .011, .008, .002], STEEL, 6)
+
+
+# ================================================================ scouts and healers
+CLAY = ('#a8562f', .8, 0, 0, .15, 10)
+LEAF = ('#4d8a2c', .7)
+
+
+def herbpot(b, H, P, D):  # a clay pot of herbal oil and leaves, the Vedarala's medicine
+    h = V(H['hl']) + V((0, 0, -.15))
+    b.lathe(h, [(.0, 0), (.06, .01), (.085, .06), (.07, .1), (.045, .125), (.055, .14)], CLAY, 16)
+    for i in range(5):
+        a = i * 1.26
+        b.tube([h + V((0, 0, .12)), h + V((.06 * math.cos(a), .06 * math.sin(a), .22))], [.014, .004], LEAF, 5)
+
+
+def medbag(c, glow=False):
+    def f(b, H, P, D):
+        h = V(H['hl']) + V((0, 0, -.13))
+        b.box(h, (.11, .055, .08), c, None, 1, .015)
+        b.box(h + V((0, 0, .0)), (.113, .058, .022), 'team')
+        b.tube([h + V((-.06, 0, .08)), h + V((-.04, 0, .13)), h + V((.04, 0, .13)), h + V((.06, 0, .08))], .01, LEATHER if not glow else FG, 6)
+        if glow:
+            b.ball(h + V((.115, 0, .03)), .026, CYAN, 8)
+    return f
+
+
+def spyglass(b, H, P, D):  # a brass glass hung from the belt
+    b.tube([V((.02, .17, .92)), V((.05, .2, .72))], [.026, .022], BRONZE, 8)
+
+
+SCOUT = {
+    'scout1': ('spear', dict(era=1, k=.97, low=('loin', TAN, .5), sash='team', hair='top', hat='band', hatc='team', bangle=BRONZE, beads=1, strap=LEATHER, items=[cape('team', BRONZE, .92), spear], seed=9)),
+    'scout4': ('gun', dict(era=4, k=.98, low=('trouser', ('#d8c9a2', .85)), top=('shirt', KHAKI, 1, .95), sash='team', belt=LEATHER, shoes='#2b1d12', boots=1, hair='short', mous=1, hat='straw', hatc=KHAKI, items=[cape('team', BRONZE, .9), spyglass, gun('musket')], seed=11)),
+    'scout5': ('gun', dict(era=5, k=.98, low=('trouser', OLIVE), top=('shirt', CAMO, 2, .88), belt='#2c3022', armband='team', shoes='#1c1814', boots=1, hair='short', hat='beret', hatc='team', pack=OLIVE, items=[spyglass, gun('rifle')], seed=12)),
+    'scout6': ('gun', dict(era=6, k=.98, low=('trouser', FG), top=('shirt', FW, 2, .88), sash='team', sashw=.04, belt=FG, shoes=FW, boots=1, glove=FG, helm='visor', items=[cape('team', CYAN, .9), gun('laser')], seed=13)),
+    'healer1': ('heal', dict(era=1, k=1.0, low=('skirt', IVORY, .5, [(0, .1, 'team')]), top=('shirt', IVORY, 0, 1.02), shawl='team', hair='bun', beard=1, mous=1, beads=1, items=[herbpot], seed=21)),
+    'healer4': ('heal', dict(era=4, k=1.0, low=('skirt', IVORY, .3, [(0, .08, 'team')]), top=('coat', IVORY, 2, .9), sash='team', cross=1, hair='short', mous=1, hat='turban', hatc=IVORY, items=[medbag(LEATHER)], seed=22)),
+    'healer5': ('heal', dict(era=5, k=1.0, low=('trouser', ('#3d4b5c', .9)), top=('shirt', FW, 2, .9), armband='team', belt='#2c3022', shoes='#1c1814', boots=1, hair='short', hat='band', hatc='team', items=[medbag(('#f2efe8', .6))], seed=23)),
+    'healer6': ('heal', dict(era=6, k=1.0, low=('trouser', FW), top=('shirt', FW, 2, .88), vest='team', belt=FG, shoes=FG, boots=1, glove=FG, helm='visor', items=[medbag(FW, True)], seed=24)),
+}
+for k, (kd, o) in SCOUT.items():
+    J[k] = (.5, 8, fighter(o, kd))
 
 
 ANG = dict(era=1, low=('skirt', ('#b5281f', .85, 0, 0, .14, 12), .72, [(.84, .97, IVORY)]), belt='team', sash='team', armband='team', bangle=IVORY, hair='top', hat='band', hatc='team', mous=1, beads=1, items=[whip, shield(.17, BRONZE)])

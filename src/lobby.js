@@ -280,7 +280,9 @@ function updPpl() {
     }).join('') +
     (G.mp
       ? `<div class="says">${SAYS.map((s, i) => `<button data-say="${i}">${s}</button>`).join('')}<button data-ping="1">${ic('flag')}Mark this place</button></div>`
-      : '');
+      : G.pl.some((p) => p.team != 1 && ally(1, p.team))
+        ? `<div class="says"><button data-ping="1">${ic('flag')}Mark the middle of the screen for your allies</button></div>`
+        : '');
   el.querySelectorAll('[data-gift]').forEach(
     (b) =>
       (b.onclick = () => {

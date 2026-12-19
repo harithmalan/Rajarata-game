@@ -26,6 +26,7 @@ Then pick one host:
 - **Cloudflare Pages** (easiest, gives you a `something.pages.dev` address): make a free account, choose Workers & Pages, create a Pages project with "Upload assets", and drop in the `dist` folder.
 - **itch.io** (good for being found by players): make a new project, kind "HTML", upload a zip of what is *inside* `dist`, tick "This file will be played in the browser", set the size to 1280 x 720 and allow full screen. Players join by typing the room code; invite links do not work inside itch.io.
 - **GitHub Pages**: put the project in a public GitHub repository and publish the `dist` folder.
+- **Vercel**: import the GitHub repository; it finds Vite by itself (build `npm run build`, output `dist`). Keep `node_modules` and `dist` out of the repository (see `.gitignore`), so Vercel installs and builds on its own machines. The free plan is for non-commercial use.
 
 The host must use https. All three do.
 
@@ -54,6 +55,8 @@ The words of the film are in `src/film.js` and can be changed without rendering.
 
 ## Credits
 
+- **Film music**: NoToneTyrone, "Voices of Bulgaria", licensed under [Creative Commons BY 3.0](https://creativecommons.org/licenses/by/3.0/) ([soundcloud.com/notonetyrone](https://soundcloud.com/notonetyrone)), found through BreakingCopyright. It plays under the storyteller in the opening film.
+- **Storyteller voice**: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), an open text-to-speech model run on this computer.
 - **Music**: Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The licence allows use in a published game as long as this credit stays. It is also shown in the game under "How to play".
 - **Sound effects**: CC0 recordings from [OpenGameArt](https://opengameart.org) (Kenney, rubberduck) and SFX Kit by Wyzowl. Drums, conch, bells and voices are made in code.
 - **Characters**: the sheets in `Characters/`.

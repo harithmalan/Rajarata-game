@@ -23,6 +23,8 @@ import { ecx, ecy, capOf, pay, trade, idx, nearestDrop, distRect, gatherB, neare
 import { G } from './core.js';
 import { aiBuild } from './place.js';
 import { bag, useItem, buyItem, heroBusy, roar } from './deeds.js';
+import { tell } from './cmd.js';
+import { pName } from './sim.js';
 
 /* ---------- computer kingdoms ----------
    Every second each AI writes a wish list in order of importance and spends on it from the top,
@@ -46,10 +48,10 @@ function mkAI(team, diff) {
     pers: diff == 1 ? 'balanced' : K[Math.floor(Math.random() * K.length)],
     t: Math.random(),
     mt: 0,
-    mult: [0, 0.8, 1, 1.15, 1.35][diff],
-    wantW: [0, 14, 24, 34, 46][diff],
-    first: [0, 420, 270, 190, 150][diff],
-    ratio: [0, 1.6, 1.35, 1.15, 1.05][diff],
+    mult: [0, 0.85, 1.05, 1.2, 1.4][diff],
+    wantW: [0, 16, 28, 36, 47][diff],
+    first: [0, 380, 240, 170, 170][diff],
+    ratio: [0, 1.5, 1.25, 1.1, 1.1][diff],
     lastAtk: 0,
     wave: 0,
     raidT: 0,
@@ -83,7 +85,7 @@ const force = (L, vs) => {
   return (s * Math.sqrt(Math.max(1, L.length))) / Math.sqrt(8);
 };
 const near3 = (L, x, y, r) => L.filter((e) => Math.abs(ecx(e) - x) <= r && Math.abs(ecy(e) - y) <= r);
-const isMil = (e) => e.kind == 'u' && U[e.type].mil;
+const isMil = (e) => e.kind == 'u' && U[e.type].mil && !U[e.type].scout;
 
 function aiTick(A, dt) {
   A.mt -= dt;
@@ -93,7 +95,7 @@ function aiTick(A, dt) {
   }
   A.t -= dt;
   if (A.t > 0) return;
-  A.t = 1;
+  A.t = A.diff >= 2 ? 0.8 : 1.2;
   const T = A.team,
     D = A.diff,
     P = AIP[A.pers];
@@ -101,7 +103,7 @@ function aiTick(A, dt) {
     foes = [];
   for (const e of G.ents) {
     if (e.team == T) mine.push(e);
-    else if (isP(e.team) && foe(T, e.team)) foes.push(e);
+    else if (isP(e.team) && foe(T, e.team) && !(e.kind == 'b' && BL[e.type].trap && !(G.t - (e.trT ?? -99) < 6))) foes.push(e);
   }
   if (!mine.length) return;
   const bs = mine.filter((e) => e.kind == 'b'),
@@ -187,6 +189,7 @@ function aiEconomy(A, S) {
     A.need = need;
     return;
   }
+  if (!(A.threat > 0)) A.underT = G.t;
   const under = A.threat > 0,
     trainers = bs.filter((b) => b.done && BL[b.type].train && b.type != 'palace' && b.type != 'fishhut');
   // homes ahead of need
@@ -195,14 +198,16 @@ function aiEconomy(A, S) {
   if (
     cap < G.popMax &&
     room < slack &&
-    bs.filter((b) => b.type == 'house' && !b.done).length < (room < 3 && nW > 12 ? 3 : 1 + (nW > 22 ? 1 : 0))
+    bs.filter((b) => b.type == 'house' && !b.done).length < (room < 3 && nW > 12 ? 3 : 1 + (nW > 22 ? 1 : 0) + (R.wood > 400 ? 1 : 0))
   )
     build('house');
-  // villagers never stop
+  // villagers never stop, but a hungry kingdom with no army feeds its soldiers first
+  const starve = R.food < 120 && nW >= 20 && army.length < 4 + era,
+    wq = pals.reduce((a, p) => a + p.queue.filter((q) => q.u == 'worker').length, 0);
   if (nW < maxW && room > 0)
     for (const p of pals)
-      if (p.done && p.queue.filter((q) => q.u).length < (p.queue.some((q) => q.era || q.tech) ? 1 : 2))
-        que(p, { u: 'worker' }, U.worker.cost);
+      if (p.done && p.queue.filter((q) => q.u).length < (p.queue.some((q) => q.era || q.tech) ? 1 : 2) && (!starve || wq < 1))
+        que(p, { u: 'worker' }, U.worker.cost, starve ? 0 : 1);
   // defenders first when the enemy is at the gates
   if (under) aiTrain(A, S, want, B);
   const farmers = nW * 0.42,
@@ -221,9 +226,20 @@ function aiEconomy(A, S) {
   if (pal && nW >= 12) tech('baskets', pal);
   // step up an era as soon as the economy carries it
   const gateW = [0, 0, 13, 18, 22, 26, 30][era + 1] * (D == 1 ? 0.8 : 1) * (P.w < 1 ? 0.85 : 1);
-  if (era < 6 && pal && !bs.some((b) => b.queue.some((q) => q.era)) && nW >= Math.min(gateW, maxW - 1) && !under)
+  if (era < 6 && pal && !bs.some((b) => b.queue.some((q) => q.era)) && nW >= Math.min(gateW, maxW - 1) && (!under || (A.threat < 4 && army.length > A.threat * 2) || G.t - (A.underT || G.t) > 60))
     que(pal, { era: era + 1 }, ERAS[era + 1].cost);
   if (D >= 2 && nW >= 14 && !cnt('school')) build('school');
+  // one scout early to look around, and healers to walk with the army
+  if (D >= 2 && pal && nW >= 12 && room > 1 && !S.mine.some((e) => e.type == 'scout') && !((A.scoutT || 0) > G.t)) {
+    A.scoutT = G.t + 300;
+    que(pal, { u: 'scout' }, U.scout.cost, 0);
+  }
+  const hb = bs.find((b) => b.type == 'heal' && b.done && !b.queue.length);
+  if (D >= 2 && hb && army.length >= 6 && room > 1 && army.filter((a) => a.type == 'healer').length < Math.floor(army.length / 7))
+    que(hb, { u: 'healer' }, U.healer.cost, 0);
+  // a rich kingdom builds more places to train in
+  const bank = R.food + R.wood + R.gem + R.stone;
+  if (D >= 2 && nW >= 16 && bank > 1300 && trainers.length < 2 + era + (bank > 2600 ? 2 : 0)) build(trainers.filter((b) => b.type == 'barracks').length <= trainers.length / 2 ? 'barracks' : era >= 2 ? 'stable' : 'barracks', 0);
   if (army.length >= 5) {
     tech('steel', bar);
     tech('armor', bar);
@@ -245,6 +261,13 @@ function aiEconomy(A, S) {
     if (era >= 5 && D >= 3 && !cnt('airfield')) build('airfield', 0);
     if (era >= 2 && cnt('tower') < P.tower + (late ? 2 : 1) + (D >= 3 ? 1 : 0)) build('tower', 0);
     if (era >= 5 && foes.filter((e) => e.type == 'heli').length >= 2 && cnt('aa') < 4) build('aa');
+    // stronger defences: forts, bunkers, a shield, hidden pits on the way in
+    if (era >= 3 && nW >= 20 && cnt('bastion') < (P.tower >= 1 ? 1 : 0) + (under || late ? 1 : 0) + (D >= 3 && era >= 4 ? 1 : 0)) build('bastion', 0);
+    if (era >= 5 && cnt('bunker') < 1 + (P.tower >= 1 ? 1 : 0) + (under ? 1 : 0)) build('bunker', 0);
+    if (era >= 6 && !cnt('dome')) build('dome', 0);
+    if (under && cnt('pit') < 3 + D) build('pit', 0);
+    const tw = bs.find((b) => b.type == 'tower' && b.done);
+    if (tw && (under || late) && nW >= 16) tech('slits', tw);
     if (era >= 2 && army.length > 6 && !cnt('heal')) build('heal', 0);
     if (era >= 4 && !cnt('hospital')) build('hospital', 0);
     if (late && !cnt('builder')) build('builder', 0);
@@ -322,7 +345,9 @@ function aiGear(A, S, B) {
           ? army.length > 4 && army.filter((a) => a.st == 'attack').length > army.length * 0.4
           : k == 'amulet'
             ? war && army.filter((a) => a.st == 'attack').length > 4
-            : k == 'mallet'
+            : k == 'fire' || k == 'thorn' || k == 'lime'
+              ? A.threat > 2
+              : k == 'mallet'
               ? S.bs.some((b) => !b.done || b.hp < b.max * 0.6)
               : true;
     if (go) {
@@ -331,6 +356,7 @@ function aiGear(A, S, B) {
     }
   }
   if (D >= 3 && S.done('market') && L.length < 3 && army.length > 12 && B.gem > 380) buyItem(T, Math.random() < 0.5 ? 'conch' : 'oil');
+  else if (D >= 2 && S.done('market') && L.length < 2 && A.threat > 3 && B.gem > 260) buyItem(T, ['fire', 'thorn', 'lime'][Math.floor(Math.random() * 3)]);
 }
 const aiWild = (S) => {
   let k = 0;
@@ -385,15 +411,18 @@ function aiTrain(A, S, want, B) {
     return v * (1 - (0.45 * (have[k] || 0)) / Math.max(5, army.length)) * (D >= 3 ? 1 : 0.7 + Math.random() * 0.6);
   };
   let room = cap - pop;
-  const L = [];
+  const L = [],
+    R = G.res[T],
+    rich = R.food + R.wood + R.gem > 1100,
+    qmax = rich ? 4 : 2;
   for (const b of bs)
-    if (b.done && b.type != 'palace' && b.type != 'fishhut' && BL[b.type].train && b.queue.length < 2)
-      for (const k of BL[b.type].train) if (eraOK(T, U[k])) L.push([val(k), k, b]);
+    if (b.done && b.type != 'palace' && b.type != 'fishhut' && BL[b.type].train && b.queue.length < qmax)
+      for (const k of BL[b.type].train) if (eraOK(T, U[k]) && !U[k].passive) L.push([val(k), k, b]);
   L.sort((a, b) => b[0] - a[0]);
   const top = L.length ? L[0][0] : 0;
   let k2 = 0;
   for (const [v, k, b] of L) {
-    if (v < top * 0.55 || b.queue.length >= 2 || U[k].pop > room || k2 >= (A.threat > 0 ? 6 : 4)) continue;
+    if (v < top * 0.45 || b.queue.length >= qmax || U[k].pop > room || k2 >= (A.threat > 0 || rich ? 8 : 4)) continue;
     if (
       want(
         U[k].cost,
@@ -425,7 +454,7 @@ function aiWorkers(A, S) {
     const k = jobOf(w);
     if (k && J[k]) J[k].push(w);
   }
-  const base = { food: 0.4, wood: 0.31, stone: era >= 2 ? 0.12 : 0.07, gem: era >= 2 ? 0.19 : 0.14 },
+  const base = { food: 0.43, wood: 0.3, stone: era >= 2 ? 0.11 : 0.07, gem: era >= 2 ? 0.18 : 0.13 },
     N = A.need || {},
     tot = RES.reduce((a, k) => a + (N[k] || 0) * CV[k], 0) || 1,
     W = {};
@@ -478,15 +507,16 @@ function aiWorkers(A, S) {
         break;
       }
   }
-  // move one or two from the fullest job to the emptiest
-  if (D >= 2 && (A.mvT = (A.mvT || 0) + 1) % 3 == 0)
+  // move one or two from the fullest job to the emptiest, now and then, and never the same villager twice in a row
+  if (D >= 2 && G.t >= (A.mvT || 0) && (A.mvT = G.t + 3))
     for (let z = 0; z < (D >= 3 ? 2 : 1); z++) {
       const L = RES.slice().sort((a, b) => W[b] - J[b].length - (W[a] - J[a].length)),
         to = L[0],
         fr = L[3];
       if (W[to] - J[to].length < 1.6 || J[fr].length - W[fr] < 1.6) break;
-      const w = J[fr].find((w) => w.ph != 'ret' && w.carry < 3);
+      const w = J[fr].find((w) => w.ph != 'ret' && w.carry < 3 && !((w.jobT || 0) > G.t));
       if (!w || !send(w, to)) break;
+      w.jobT = G.t + 25;
       J[fr].splice(J[fr].indexOf(w), 1);
       J[to].push(w);
     }
@@ -507,19 +537,33 @@ function aiArmy(A, S) {
       at3 = b;
     }
   }
+  // raiders in the fields: villagers count as much as walls
+  if (D >= 2)
+    for (const w of workers) {
+      if (w.gar || (w.hurtT || -9) < G.t - 4) continue;
+      const L = near3(fm, w.x, w.y, 6);
+      if (L.length && L.length >= thr.length) {
+        thr = L;
+        at3 = w;
+      }
+    }
   A.threat = thr.length;
   let help = 0;
-  if (!thr.length && D >= 2 && A.mode != 'attack')
+  if (!thr.length && D >= 2 && !((A.helpT || 0) > G.t)) {
+    let best = 1;
     for (const e of G.ents)
-      if (e.type == 'palace' && e.team != T && ally(T, e.team)) {
-        const L = near3(fm, ecx(e), ecy(e), 11);
-        if (L.length > 2) {
+      if (e.kind == 'b' && e.team != T && isP(e.team) && ally(T, e.team) && !BL[e.type].wall) {
+        const L = near3(fm, ecx(e), ecy(e), e.type == 'palace' ? 12 : 8),
+          v = L.length * (G.hum[e.team] ? 1.5 : 1) * (e.type == 'palace' ? 1.3 : 1);
+        if (L.length >= 2 && v > best && (A.mode != 'attack' || L.length >= 5 || G.hum[e.team])) {
+          best = v;
           thr = L;
           at3 = e;
           help = 1;
-          break;
         }
       }
+    if (!help) A.helpT = G.t + 2;
+  }
   const free = army.filter((a) => !a.ret);
   if (thr.length) {
     const near = free.filter((a) => A.mode != 'attack' || Math.hypot(a.x - ecx(at3), a.y - ecy(at3)) < 24),
@@ -576,6 +620,21 @@ function aiArmy(A, S) {
     return;
   }
   const main = free.filter((a) => !a.squad || !(a.squad > G.t));
+  if (aiFriend(A, S, main)) return;
+  if (A.mode == 'attack' && A.stage && alive(A.tgt)) {
+    // wait at the gathering place until most of the army is there
+    const [sx, sy] = A.stage,
+      there = main.filter((a) => Math.hypot(a.x - sx, a.y - sy) < 7).length;
+    if (there >= main.length * 0.75 || G.t - A.stageT > 32) {
+      A.stage = null;
+      A.since = G.t;
+      aiGo(main, ecx(A.tgt), ecy(A.tgt));
+    } else {
+      const late = main.filter((a) => a.st == 'idle' && Math.hypot(a.x - sx, a.y - sy) >= 7);
+      if (late.length) aiGo(late, sx, sy);
+    }
+    return;
+  }
   if (A.mode == 'attack') {
     const tg = A.tgt;
     if (!alive(tg) || !main.length) {
@@ -621,6 +680,12 @@ function aiArmy(A, S) {
       const lag = main.filter((a) => Math.hypot(a.x - mx, a.y - my) > 11).length;
       for (const a of main)
         if (a.st == 'idle' && (lag < main.length * 0.4 || G.t - (A.since || 0) > 50)) aiGo([a], ecx(tg), ecy(tg));
+    }
+    // fresh troops from home march to the front together
+    const far = main.filter((a) => a.st == 'idle' && Math.hypot(a.x - mx, a.y - my) > 14);
+    if (far.length >= 3 || (far.length && G.t - (A.reT || 0) > 20)) {
+      A.reT = G.t;
+      aiGo(far, mx, my);
     }
     // siege goes for buildings, the rest covers
     const bl = near3(
@@ -733,8 +798,69 @@ function aiArmy(A, S) {
     A.since = G.t;
     A.lastAtk = G.t;
     A.all = full ? 1 : 0;
-    aiGo(main, ecx(tgt), ecy(tgt));
+    const d = Math.hypot(ecx(tgt) - hx, ecy(tgt) - hy) || 1,
+      f = Math.max(0.25, Math.min(0.5, 12 / d));
+    if (D >= 2 && d > 22) {
+      A.stage = aiPt(hx + (ecx(tgt) - hx) * f, hy + (ecy(tgt) - hy) * f);
+      A.stageT = G.t;
+      aiGo(main, ...A.stage);
+    } else aiGo(main, ecx(tgt), ecy(tgt));
   }
+}
+/* a computer ally follows its friends: it answers a marked place, and joins a human ally's attack */
+function aiFriend(A, S, main) {
+  const { T, D, hx, hy } = S;
+  if (D < 2 || main.length < 3) return false;
+  const P = G.ping;
+  if (P && P.team != T && ally(T, P.team) && G.t - P.t < 4 && A.pingSeen !== P.t) {
+    A.pingSeen = P.t;
+    const foes = G.ents.filter((e) => foe(T, e.team) && isP(e.team) && Math.hypot(ecx(e) - P.x, ecy(e) - P.y) < 10),
+      b = foes.filter((e) => e.kind == 'b').sort((a, c) => Math.hypot(ecx(a) - P.x, ecy(a) - P.y) - Math.hypot(ecx(c) - P.x, ecy(c) - P.y))[0];
+    const go = b ? main : main.slice(0, Math.max(3, Math.ceil(main.length * 0.6)));
+    A.mode = 'attack';
+    A.stage = null;
+    A.tgt = b || foes[0] || null;
+    A.since = G.t;
+    A.all = 1;
+    aiGo(go, P.x, P.y);
+    if (!A.tgt) {
+      A.mode = 'home';
+      A.lastAtk = G.t;
+    }
+    tell(P.team, ['feed', 'flag', pName(T) + ': on our way!']);
+    return true;
+  }
+  if (A.mode == 'attack' || (A.joinT || 0) > G.t) return false;
+  A.joinT = G.t + 5;
+  // a human friend's soldiers fighting near an enemy building: go and help finish it
+  for (const p of G.pl) {
+    if (p.team == T || !G.hum[p.team] || !ally(T, p.team)) continue;
+    const war = G.ents.filter((e) => e.team == p.team && isMil(e) && (e.st == 'attack' || e.am));
+    if (war.length < 5) continue;
+    let mx = 0,
+      my = 0;
+    for (const u of war) {
+      mx += u.x;
+      my += u.y;
+    }
+    mx /= war.length;
+    my /= war.length;
+    if (Math.hypot(mx - hx, my - hy) < 10) continue;
+    const b = S.foes
+      .filter((e) => e.kind == 'b' && !BL[e.type].wall && Math.hypot(ecx(e) - mx, ecy(e) - my) < 14)
+      .sort((a, c) => Math.hypot(ecx(a) - mx, ecy(a) - my) - Math.hypot(ecx(c) - mx, ecy(c) - my))[0];
+    if (!b) continue;
+    A.mode = 'attack';
+    A.stage = null;
+    A.tgt = b;
+    A.since = G.t;
+    A.lastAtk = G.t;
+    A.all = 0;
+    aiGo(main, ecx(b), ecy(b));
+    tell(p.team, ['feed', 'army', pName(T) + ' joins your attack']);
+    return true;
+  }
+  return false;
 }
 const aiPt = (x, y) => {
   const a = Math.max(0, Math.min(G.n - 1, Math.round(x))),
@@ -841,7 +967,7 @@ function aiMicro(A) {
       continue;
     }
     // archers step back from swords while reloading
-    if (D >= 3 && a.type == 'archer' && a.cd > 0.7) {
+    if (D >= 2 && (a.type == 'archer' || (D >= 3 && U[a.type].ranged && !U[a.type].siege && !U[a.type].veh)) && a.cd > 0.7) {
       let m = null,
         md = 1.9;
       for (const e of close)

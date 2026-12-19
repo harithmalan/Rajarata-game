@@ -244,7 +244,7 @@ function startSkirmish(diff, mt, size = '1v1') {
       name: i == 1 ? rName() : AINAMES[(i * 5 + rot * 3) % AINAMES.length],
       ctl: i == 1 ? 'me' : 'ai',
       side: Z.side(i),
-      diff: Z.side(i) == 1 ? Math.max(2, diff) : diff,
+      diff: Z.side(i) == 1 ? Math.max(3, diff) : diff,
       col: i,
     });
   startMatch({ mt, seed: 1000 + Math.floor(Math.random() * 9000), rot, diff, size, pl });

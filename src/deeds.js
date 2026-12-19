@@ -16,6 +16,9 @@ const ITEMS = {
   mallet: { name: 'Master mason', icon: 'hammer', d: 'Finishes what you are building and repairs the rest by half' },
   map: { name: 'Palm-leaf map', icon: 'scroll', d: 'Shows the whole land' },
   banner: { name: 'Lion flag', icon: 'flag', d: 'Four soldiers join you at the palace' },
+  fire: { name: 'Fire arrows', icon: 'fire', buy: 100, d: 'Your towers, forts and bunkers hit twice as hard for 1 minute' },
+  thorn: { name: 'Iron caltrops', icon: 'axe', buy: 90, d: 'For 1 minute enemies near your buildings walk at half speed and bleed' },
+  lime: { name: "Mason's lime", icon: 'wall', buy: 110, d: 'Walls, gates, towers and forts are fully repaired and take half damage for 90 seconds' },
 };
 const BAG = 4;
 const bag = (t) => (G.items[t] || (G.items[t] = []));
@@ -76,6 +79,16 @@ function useItem(t, k) {
     sideVis(G.side[t]).exp.fill(1);
     tell(t, ['map']);
     msg = 'The whole land lies before you';
+  } else if (k == 'fire') {
+    B.fire = G.t + 60;
+    msg = 'Fire arrows on every tower';
+  } else if (k == 'thorn') {
+    B.thorn = G.t + 60;
+    msg = 'Caltrops scattered around your buildings';
+  } else if (k == 'lime') {
+    for (const b of mine) if (b.kind == 'b' && b.done && (BL[b.type].wall || BL[b.type].atk)) b.hp = b.max;
+    B.lime = G.t + 90;
+    msg = 'The walls are mended and hardened';
   } else if (k == 'banner') {
     const p = mine.find((e) => e.type == 'palace' && e.done);
     if (!p) return;
@@ -99,7 +112,7 @@ function plus(u) {
 }
 
 /* ---------- old shrines in the land ---------- */
-const FIND = ['oil', 'conch', 'amulet', 'rice', 'casket', 'mallet', 'map', 'banner'];
+const FIND = ['oil', 'conch', 'amulet', 'rice', 'casket', 'mallet', 'map', 'banner', 'fire', 'thorn', 'lime'];
 function putRelic() {
   const pals = G.ents.filter((e) => e.kind == 'b');
   let best = null,

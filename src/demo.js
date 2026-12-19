@@ -89,7 +89,7 @@ const SCN = [
     z: [0.62, 0.75],
     d: 5.5,
     n: 0.85,
-    cap: '<div class="y">1972</div><div class="t">Modern Lanka</div><div class="s">The Lotus Tower lights up the night</div>',
+    cap: '<div class="y">2027</div><div class="t">Modern Lanka</div><div class="s">The Lotus Tower lights up the night</div>',
   },
   {
     era: 6,

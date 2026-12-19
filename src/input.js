@@ -14,6 +14,7 @@ import {
   idleWorker,
   selArmy,
   feed,
+  delAsk,
 } from './ui.js';
 import { snd } from './loop.js';
 import { issue } from './cmd.js';
@@ -102,6 +103,12 @@ cv.addEventListener('pointerdown', (e) => {
     }
     if (G.amove) {
       command(e.clientX, e.clientY, false, true);
+      return;
+    }
+    if (e.altKey) {
+      // Alt + click marks a place for allies
+      const [x, y] = tileAt(e.clientX, e.clientY);
+      issue({ c: 'ping', x: Math.round(x), y: Math.round(y) });
       return;
     }
     boxSel = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, shift: e.shiftKey };
@@ -418,7 +425,9 @@ addEventListener('keydown', (e) => {
   } else if (k == ' ') {
     e.preventDefault();
     togglePause();
-  } else if (k == '.') idleWorker();
+  } else if (k == 'delete') delAsk();
+  else if (k == 'x' && G.sel.some((x) => x.team == 1 && x.type == 'scout')) issue({ c: 'explore', u: ids(G.sel.filter((u) => u.kind == 'u' && u.team == 1)) });
+  else if (k == '.') idleWorker();
   else if (k == 'q') selArmy();
   else if (k == 'h') {
     const b = G.ents.find((x) => x.team == 1 && x.type == 'palace');

@@ -526,6 +526,9 @@ const LMH = {
   garage: 34,
   airfield: 40,
   aa: 22,
+  bastion: 34,
+  bunker: 22,
+  dome: 44,
   fishhut: 28,
   shrine: 28,
   kpalace: 60,
@@ -1540,6 +1543,155 @@ function drawBld(b, time) {
           drawHeli(eg2(b), tc, time, 0, b.queue.length ? 1 : 0);
           c.restore();
         }
+      }
+      break;
+    }
+    case 'pit': {
+      const mo = st == 'mod' || fut,
+        open = G.t - (b.trT ?? -99) < 1.6;
+      poly([P(-0.44, -0.44, 0), P(0.44, -0.44, 0), P(0.44, 0.44, 0), P(-0.44, 0.44, 0)], mo ? '#6d6a60' : '#6a5438');
+      poly([P(-0.32, -0.32, 0), P(0.32, -0.32, 0), P(0.32, 0.32, 0), P(-0.32, 0.32, 0)], '#2a2016');
+      if (b.done) {
+        if (mo) {
+          // a buried mine with a tripwire
+          const [x, y] = P(0, 0, 0);
+          ell(x, y - 2, 7, 3.6, '#4d5a52');
+          ell(x, y - 3.4, 3, 1.6, fut ? '#47e3ff' : '#c9302a');
+          line(...P(-0.4, 0.3, 1), ...P(0.4, -0.3, 1), 'rgba(220,220,220,.6)', 0.8);
+        } else
+          for (let k = 0; k < 9; k++) {
+            const [x, y] = P(-0.21 + (k % 3) * 0.21, -0.21 + Math.floor(k / 3) * 0.21, 0),
+              lean = k % 2 ? 2.2 : -2.2;
+            line(x, y, x + lean, y - (open ? 11 : 8), '#c9a46a', 1.8);
+            ell(x + lean, y - (open ? 11 : 8), 0.8, 0.8, '#efe6cf');
+          }
+        // the cover of leaves, seen only by its owner
+        if (!open) {
+          c.globalAlpha *= 0.55;
+          poly([P(-0.34, -0.34, 0), P(0.34, -0.34, 0), P(0.34, 0.34, 0), P(-0.34, 0.34, 0)], mo ? '#7d7a6e' : '#6f8a3a');
+          c.globalAlpha /= 0.55;
+        }
+      }
+      break;
+    }
+    case 'bastion': {
+      const mo = st == 'mod' || fut,
+        W = fut ? ['#eef3f6', '#dfe7ec', '#c7d2da'] : mo ? ['#b9bdb6', '#a6aaa3', '#8b8f88'] : ['#c4b592', '#b0a07c', '#8e8062'],
+        h = 15 * hm,
+        corner = (u, v) => {
+          at(ix, iy, u, v);
+          box(0.26, 0.26, h + 2, W[0], W[1], W[2]);
+          at(ix, iy);
+        };
+      corner(-0.74, -0.74);
+      box(0.78, 0.78, h, W[0], W[1], W[2]);
+      corner(-0.74, 0.74);
+      corner(0.74, -0.74);
+      corner(0.74, 0.74);
+      if (b.done) {
+        c.fillStyle = W[1];
+        for (let i = 0; i < 6; i++) {
+          const [x, y] = P(-0.5 + i * 0.2, 0.78, h);
+          c.fillRect(x - 2, y - 4, 4, 4);
+        }
+        c.fillStyle = W[2];
+        for (let i = 0; i < 6; i++) {
+          const [x, y] = P(0.78, 0.5 - i * 0.2, h);
+          c.fillRect(x - 2, y - 4, 4, 4);
+        }
+        // the gun turns to face its target
+        const [x, y] = P(0, 0, h),
+          tg = b.aimT && alive(b.aimT) ? b.aimT : null;
+        if (tg) {
+          const [tx, ty] = iso(ecx(tg), ecy(tg));
+          b.aim = Math.atan2(ty - y, tx - x);
+        }
+        if (b.cd > (b.lastCd || 0) + 0.1) b.shotT = time;
+        b.lastCd = b.cd;
+        ell(x, y, 12, 6, fut ? '#dfe8ee' : '#6b6152');
+        c.save();
+        c.translate(x, y - 4);
+        c.rotate(b.aim || 0.6);
+        const kick = time - (b.shotT || -9) < 0.15 ? -3 : 0;
+        c.fillStyle = fut ? '#f3f7fa' : '#2b2b2b';
+        c.fillRect(kick, -2.4, 18, 4.8);
+        if (fut) {
+          c.fillStyle = '#47e3ff';
+          c.fillRect(14 + kick, -1.4, 5, 2.8);
+        }
+        if (kick) ell(21, 0, 4, 3, fut ? '#9ff3ff' : '#ffd65a');
+        c.restore();
+        ell(x, y - 4, 5, 3.6, fut ? '#c7d2da' : '#3d3d3d');
+        const [fx, fy] = P(-0.74, -0.74, h + 2);
+        line(fx, fy, fx, fy - 24, '#5a4630', 1.4);
+        const w = Math.sin(time * 3) * 1.5;
+        poly(
+          [
+            [fx, fy - 24],
+            [fx + 11, fy - 21 + w],
+            [fx, fy - 17],
+          ],
+          tc,
+        );
+      }
+      break;
+    }
+    case 'bunker': {
+      const fu = fut,
+        bag = (k0, k1) => {
+          for (let i = k0; i < k1; i++) {
+            const a2 = (i / 16) * 6.283,
+              [x, y] = P(Math.cos(a2) * 0.44, Math.sin(a2) * 0.44, 0);
+            ell(x, y - 3, 5, 3, fu ? '#d9e2e8' : '#a89668');
+            ell(x, y - 5, 4, 2, fu ? '#eef3f6' : '#c4b182');
+          }
+        };
+      bag(8, 16);
+      const [x, y] = P(0, 0, 0);
+      c.beginPath();
+      c.ellipse(x, y - 4, 15, 13 * hm, 0, Math.PI, 0);
+      c.fillStyle = fu ? '#f3f7fa' : '#8e948a';
+      c.fill();
+      ell(x, y - 4, 15, 6, fu ? '#e3eaef' : '#80867c');
+      if (b.done) {
+        c.fillStyle = '#1a1a1a';
+        c.fillRect(x - 8, y - 11, 16, 2.6);
+        if (b.cd > (b.lastCd || 0) + 0.05) b.shotT = time;
+        b.lastCd = b.cd;
+        if (time - (b.shotT || -9) < 0.07) ell(x + (b.aimT && alive(b.aimT) && ecx(b.aimT) - ecy(b.aimT) < ecx(b) - ecy(b) ? -6 : 6), y - 10, 3.4, 2.2, fu ? '#9ff3ff' : '#ffd65a');
+      }
+      bag(0, 8);
+      break;
+    }
+    case 'dome': {
+      const R = (BL.dome.shield + ((b.lv || 1) - 1)) * 0.707,
+        [x, y] = P(0, 0, 0),
+        hot = G.t - (b.glowT ?? -9) < 0.4;
+      if (b.done) {
+        c.save();
+        c.globalAlpha = hot ? 0.16 : 0.07 + 0.03 * Math.sin(time * 2);
+        ell(x, y, R * TW, R * TH, '#47e3ff');
+        c.globalAlpha = hot ? 0.6 : 0.28;
+        c.strokeStyle = '#7feaff';
+        c.lineWidth = 1.2;
+        c.setLineDash([6, 5]);
+        c.lineDashOffset = -time * 8;
+        c.beginPath();
+        c.ellipse(x, y, R * TW, R * TH, 0, 0, 7);
+        c.stroke();
+        c.restore();
+      }
+      box(0.3, 0.3, 5, '#e3eaef', '#cfd9df', '#b4c1c9');
+      box(0.12, 0.12, 34 * hm, '#f3f7fa', '#dfe7ec', '#c7d2da', 5);
+      if (b.done) {
+        const [ox, oy] = P(0, 0, 40),
+          p = 0.5 + 0.5 * Math.sin(time * 3);
+        c.save();
+        c.globalAlpha = 0.35 + 0.25 * p;
+        ell(ox, oy, 11 + p * 3, 11 + p * 3, '#47e3ff');
+        c.restore();
+        ell(ox, oy, 5.5, 5.5, '#bff6ff');
+        for (const s of [-1, 1]) line(ox, oy, ox + s * 9, oy + 10, '#9aa3a9', 1.4);
       }
       break;
     }

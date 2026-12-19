@@ -9,7 +9,7 @@ import { snd } from './loop.js';
 import { genMap } from './map.js';
 import { MMC } from './minimap.js';
 import { savedMatch } from './save.js';
-import { ST, chFmt, chBoard, chMedal, startStory } from './story.js';
+import { ST, chFmt, chBoard, chMedal, startStory, day } from './story.js';
 import { playCine, demo } from './demo.js';
 import { leaveRoom } from './net.js';
 import { startTutorial } from './tutorial.js';
@@ -184,6 +184,7 @@ function renderCh() {
   );
 }
 const boardHTML = (ch) =>
+  (chBoard(ch).length ? '' : '<p class="muted" style="margin:4px 0">Not finished yet. Win it once and your time goes here.</p>') +
   '<table class="bd">' +
   chBoard(ch)
     .map(
@@ -192,8 +193,24 @@ const boardHTML = (ch) =>
     )
     .join('') +
   '</table>';
+const MODEN = { skirmish: 'Skirmish', online: 'Online', survival: 'Survival', challenge: 'Challenge', story: 'Story' };
+const hrs = (s) => (s >= 3600 ? Math.floor(s / 3600) + 'h ' : '') + Math.floor((s % 3600) / 60) + 'm';
 function renderRecs() {
+  const C = save.car || { g: 0, w: 0, t: 0, k: 0, l: 0, ga: 0 },
+    R = (save.runs || []).slice(0, 10);
   $('#recs').innerHTML =
+    `<div class="card pn"><div class="h3">${ic('crown')}Your reign</div><div class="stats car">${[
+      ['flag', C.g, 'games'],
+      ['trophy', C.w + (C.g ? ` <small class="muted">${Math.round((C.w / C.g) * 100)}%</small>` : ''), 'won'],
+      ['clock', hrs(C.t), 'played'],
+      ['sword', fmt(C.k), 'defeated'],
+      ['skull', fmt(C.l), 'lost'],
+      ['food', fmt(C.ga), 'gathered'],
+      ['users', save.mpw || 0, 'online wins'],
+    ]
+      .map(([i, v, l]) => `<div>${ic(i)}<span>${v}<em>${l}</em></span></div>`)
+      .join('')}</div></div>` +
+    `<div class="card pn"><div class="h3">${ic('scroll')}Recent games</div>${R.length ? '<table class="bd">' + R.map((r) => `<tr><td>${r.w ? ic('trophy') : ic('skull')}</td><td>${esc(MODEN[r.m] || r.m)} · ${esc(r.n)}${r.df ? ' ' + ['', 'Easy', 'Normal', 'Hard', 'Expert'][r.df] : ''}${r.v != null ? ' · wave ' + r.v : ''}<br><small class="muted">${day(r.d)} · Era ${ROMAN[r.e] || r.e} · ${r.k} defeated</small></td><td class="r">${mmss(r.t)}</td></tr>`).join('') + '</table>' : '<p class="muted" style="margin:4px 0">Finish a game and it shows up here.</p>'}</div>` +
     `<div class="card pn"><div class="h3">${ic('sword')}Skirmish wins</div><div class="stats">${[1, 2, 3, 4].map((d) => `<div><span class="stars">${[1, 2, 3].map((i) => ic('star', i > d ? 'off' : '')).join('')}</span>${save.sk[d] || 0}</div>`).join('')}</div></div><div class="card pn"><div class="h3">${ic('wave')}Survival</div><div class="big">${ic('trophy')}${save.surv || 0}</div></div>` +
     [...ST, ...CH]
       .map((ch) => `<div class="card pn"><div class="h3">${ic(ch.icon)}${ch.name}</div>${boardHTML(ch)}</div>`)
@@ -266,12 +283,17 @@ function renderHelp() {
    [
      ['wall', 'gate', 'tower'],
      'Defend',
-     'Drag across the map to draw a wall. Gates let only your own people through. Towers shoot at raiders.',
+     'Drag across the map to draw a wall. Gates let only your own people through. Towers shoot at raiders. At a tower, research Arrow slits (stronger, longer shots) and Ramparts (tougher walls).',
+   ],
+   [
+     ['axe', 'cannon', 'bolt'],
+     'Save the base',
+     'Spike pits are cheap and hidden: enemies walk in, get hurt and slowed, and the pit sets itself again. From Era III build a bastion, a fort whose cannon shells burst among a crowd. In Era V bunkers hold a machine gun, and in Era VI a shield dome makes everything near it take 40% less damage. The market sells Fire arrows, Iron caltrops and Mason\'s lime for when the enemy is at the gate.',
    ],
    [
      ['bell', 'next', 'palace'],
      'Shelter',
-     'Ring the palace bell and villagers hide inside the palace and towers. Each one inside adds extra arrows. Tap a damaged building with villagers to repair it.',
+     'Ring the palace bell and villagers hide inside the palace, towers, bastions and bunkers. Each one inside adds extra arrows. Tap a damaged building with villagers to repair it.',
    ],
    [
      ['users', 'next', 'star'],
@@ -316,6 +338,21 @@ function renderHelp() {
      'The hall trains masters of the old fighting art. They are quick and deadly to archers and cannons, but weak against riders and elephants.',
    ],
    [
+     ['pin', 'next', 'heart'],
+     'Scouts and healers',
+     'The palace trains scouts: fast, with sharp eyes. A new scout sets off to explore by itself and runs from fights; press Explore (X) to send it out again. From Era II the Ayurveda hall trains healers (Vedarala) who walk with your army and heal the wounded around them.',
+   ],
+   [
+     ['trash', 'house'],
+     'Pull down, send away',
+     'Select your own building or units and press the red Destroy button (or Delete) twice. An unfinished building gives most of its cost back.',
+   ],
+   [
+     ['flag', 'users'],
+     'Computer allies',
+     'Allies defend your buildings when they are attacked and join your attacks. Mark a place on the map (Alt + click, or the flag in the players list) and they march there.',
+   ],
+   [
      ['worker', 'next', 'house'],
      'Run!',
      'Villagers run from demons and raiders. They hide in the nearest palace or tower, then go back to work when it is safe.',
@@ -333,7 +370,7 @@ function renderHelp() {
    [
      ['scroll', 'sigiriya'],
      "Lanka's Story",
-     "Seven scenes from Sri Lankan history, from Kashyapa's Rock to the year 3000. Each has its own goal and medals.",
+     "Eight scenes from Sri Lankan history, from Kashyapa's Rock to the year 3000. Each has its own goal and medals.",
    ],
    [
      ['crown', 'user'],
@@ -360,7 +397,7 @@ function renderHelp() {
  <div class="card pn" style="margin-top:12px"><div class="h3">${ic('landmark')}Landmarks</div>${LMS.map((k) => `<div class="lmrow">${ic(BL[k].icon)}<div><b>${BL[k].name}</b> <span class="muted">· Era ${ROMAN[BL[k].era]}</span><br><span>${BL[k].d}</span></div></div>`).join('')}</div>`;
   $('#help').insertAdjacentHTML(
     'beforeend',
-    `<div class="card pn credits" style="margin-top:12px"><div class="h3">${ic('music')}Credits</div><p><b>Music</b> by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>: ${TRACKS.join(', ')}.</p><p><b>Sound effects</b> are free CC0 recordings from OpenGameArt (Kenney, rubberduck) and SFX Kit by Wyzowl, with drums, conch and bells made in code. <b>Pictures</b> were modelled and rendered in Blender for this game.</p></div>`,
+    `<div class="card pn credits" style="margin-top:12px"><div class="h3">${ic('music')}Credits</div><p><b>Music</b> by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>: ${TRACKS.join(', ')}.</p><p><b>Film music</b>: NoToneTyrone, "Voices of Bulgaria", licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons BY 3.0</a> (<a href="https://soundcloud.com/notonetyrone" target="_blank" rel="noopener">soundcloud.com/notonetyrone</a>), via BreakingCopyright. The storyteller's voice was made with Kokoro, an open text-to-speech model.</p><p><b>Sound effects</b> are free CC0 recordings from OpenGameArt (Kenney, rubberduck) and SFX Kit by Wyzowl, with drums, conch and bells made in code. <b>Pictures</b> were modelled and rendered in Blender for this game.</p></div>`,
   );
   $('#s-help .back').onclick = () => show(helpBack);
   helpBack = 'title';
@@ -386,7 +423,7 @@ const INTRO = [
     ill: ['cinnamon', 'kpalace', 'gem'],
   },
   {
-    yr: '1815 – 1972',
+    yr: '1815 – 2027',
     t: 'Tea, rails and a new nation',
     p: 'Tea covers the hills and trains cross the Nine Arch Bridge. Then Colombo reaches for the sky with the Lotus Tower.',
     ill: ['tea', 'ninearch', 'lotus'],

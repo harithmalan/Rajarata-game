@@ -118,6 +118,7 @@ function exec(T, m) {
         }
         L = L.filter((u) => u.st == 'idle');
       } else if (!m.k) for (const u of L) u.wq = null;
+      for (const u of L) u.auto = 0;
       return exGo(T, L, x, y, ent(m.e), m.am);
     }
     case 'item':
@@ -131,10 +132,19 @@ function exec(T, m) {
       if (u) roar(u);
       return;
     }
+    case 'explore':
+      for (const u of units())
+        if (U[u.type].scout) {
+          u.wq = null;
+          stopU(u);
+          u.auto = 'scout';
+        }
+      return;
     case 'stop':
       for (const u of units())
         if (!U[u.type].naval) {
           u.wq = null;
+          u.auto = 0;
           stopU(u);
         }
       return;
@@ -300,9 +310,27 @@ function exec(T, m) {
       if (s) tellAll((h) => (m.all || ally(h, T) ? [['feed', 'user', pName(T) + ': ' + s]] : []));
       return;
     }
+    case 'del': {
+      // a ruler may pull down their own buildings and send their own people away
+      let n = 0;
+      for (const u of units().slice(0, 80))
+        if (U[u.type] && u.type != 'demon') {
+          kill(u, null);
+          n++;
+        }
+      const S = new Set((m.b || []).slice(0, 40));
+      for (const b of G.ents.filter((e) => e.kind == 'b' && e.team == T && S.has(e.id))) {
+        if (!b.done) pay(T, BL[b.type].cost, -Math.max(0, 1 - (b.prog || 0)) * 0.8);
+        kill(b, null);
+        n++;
+      }
+      if (n) tell(T, ['feed', 'trash', n == 1 ? 'Destroyed' : n + ' destroyed']);
+      return;
+    }
     case 'ping': {
       const x = int(m.x, 0, n - 1),
         y = int(m.y, 0, n - 1);
+      G.ping = { x, y, t: G.t, team: T };
       tellAll((h) =>
         ally(h, T)
           ? [

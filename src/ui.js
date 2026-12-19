@@ -57,7 +57,7 @@ const TABS = {
   eco: ['food', 'Food and goods', ['paddy', 'pen', 'store', 'fishhut', 'wewa', 'market', 'cinnamon', 'tea']],
   town: ['house', 'Town', ['house', 'palace', 'bodhi', 'builder', 'school', 'shrine', 'heal', 'hospital']],
   war: ['sword', 'Army', ['barracks', 'angam', 'stable', 'foundry', 'garage', 'airfield']],
-  def: ['shield', 'Defence', ['tower', 'wall', 'gate', 'aa']],
+  def: ['shield', 'Defence', ['tower', 'bastion', 'pit', 'wall', 'gate', 'aa', 'bunker', 'dome']],
   lm: ['landmark', 'Landmarks', LMS],
 };
 const pic = (i) => (i[0] == '<' ? i : ic(i));
@@ -66,6 +66,30 @@ const costHTML = (cost) =>
   `<span class="cs">${Object.entries(cost)
     .map(([k, v]) => `<span class="c-${k}">${ic(k)}${v}</span>`)
     .join('')}</span>`;
+const delBtn = () => cmdBtn('del', 'trash', null, 'Destroy (Delete): press twice. Unfinished buildings give most of their cost back', 'del');
+/* destroying needs a second press within three seconds */
+let delArm = 0;
+function delAsk(btn) {
+  const own = G.sel.filter((e) => e.team == 1 && alive(e));
+  if (!own.length) return;
+  const now = performance.now();
+  if (now < delArm) {
+    delArm = 0;
+    issue({ c: 'del', u: ids(own.filter((e) => e.kind == 'u')), b: ids(own.filter((e) => e.kind == 'b')) });
+    snd(120, 0.3, 'sawtooth', 0.05);
+    setSel([]);
+    return;
+  }
+  delArm = now + 3000;
+  const L = own.filter((e) => e.kind == 'b');
+  banner('trash', 'Press again to destroy ' + (own.length == 1 ? (L.length ? bname(own[0].type, 1) : uname(own[0].type, 1)) : own.length + ' selected'), 1);
+  snd(300, 0.06);
+  const B = btn || $('#acts .cmd[data-c="del"]');
+  if (B) {
+    B.classList.add('arm');
+    setTimeout(() => B.classList.remove('arm'), 3000);
+  }
+}
 function cmdBtn(id, icon, cost, name, cls = '', badge = '') {
   return `<button class="cmd ${cls}" data-c="${id}" data-n="${esc(name)}" ${cost ? `data-cost='${JSON.stringify(cost)}'` : ''}>${pic(icon)}${badge ? `<em>${badge}</em>` : ''}${cost ? costHTML(cost) : ''}</button>`;
 }
@@ -161,10 +185,12 @@ function renderSel(force) {
           cmds = buildMenu();
           tb = tabs();
         }
+        if (U[e.type].scout) acts += cmdBtn('explore', 'pin', null, 'Explore (X): walk the unknown land by itself', e.auto ? 'on' : 'key');
         if (e.type == 'hero') acts += cmdBtn('roar', 'hero', null, 'Lion’s roar (R) — Hurts and stuns every enemy around the hero', 'key');
         acts +=
           cmdBtn('stop', 'stop', null, 'Stop') +
           (U[e.type].mil ? cmdBtn('amove', 'amove', null, 'Attack-move', G.amove ? 'on' : '') + stanceBtns([e]) : '');
+        acts += delBtn();
       } else if (e.done) {
         for (const t of d.train || []) {
           const ok = eraOK(1, U[t]),
@@ -185,7 +211,7 @@ function renderSel(force) {
               'r:' + t,
               'up',
               TECH[t].cost,
-              TECH[t].name + (ok ? '' : ' · Era ' + ROMAN[TECH[t].era]),
+              TECH[t].name + (ok ? '' : ' · Era ' + ROMAN[TECH[t].era]) + (TECH[t].d ? ' — ' + TECH[t].d : ''),
               'key' + (ok ? '' : ' lock'),
               ok ? '' : ROMAN[TECH[t].era],
             );
@@ -248,6 +274,7 @@ function renderSel(force) {
         if (d.gar && garCount(e)) acts += cmdBtn('ungar', 'exit', null, 'Let everyone out (' + garCount(e) + ')', 'key');
         if (d.train) acts += cmdBtn('rally', 'flag', null, 'Rally point');
       }
+      if (e.kind == 'b') acts += delBtn();
     }
     acts += cmdBtn('desel', 'x', null, 'Deselect');
   } else {
@@ -262,8 +289,10 @@ function renderSel(force) {
       tb = tabs();
     }
     acts += cmdBtn('stop', 'stop', null, 'Stop');
+    if (S.some((e) => e.team == 1 && U[e.type] && U[e.type].scout)) acts += cmdBtn('explore', 'pin', null, 'Explore (X): scouts walk the unknown land', 'key');
     if (S.some((e) => U[e.type].mil))
       acts += cmdBtn('amove', 'amove', null, 'Attack-move', G.amove ? 'on' : '') + stanceBtns(S.filter((e) => U[e.type].mil));
+    if (S.some((e) => e.team == 1)) acts += delBtn();
     acts += cmdBtn('desel', 'x', null, 'Deselect');
   }
   sp.innerHTML = h;
@@ -474,7 +503,13 @@ function onCmd(e) {
     issue({ c: 'stance', u: ids(G.sel.filter((u) => u.kind == 'u' && U[u.type].mil)), v });
     renderSel(true);
     say(G.sel[0], 'mil');
-  } else if (id == 'stop') issue({ c: 'stop', u: ids(G.sel.filter((u) => u.kind == 'u')) });
+  } else if (id == 'del') delAsk(b);
+  else if (id == 'explore') {
+    issue({ c: 'explore', u: ids(G.sel.filter((u) => u.kind == 'u' && u.team == 1)) });
+    snd(620, 0.05);
+    setTimeout(() => renderSel(true), 60);
+  }
+  else if (id == 'stop') issue({ c: 'stop', u: ids(G.sel.filter((u) => u.kind == 'u')) });
   else if (id == 'amove') {
     G.amove = !G.amove;
     updCmdState();
@@ -793,4 +828,4 @@ $('#t-snd').onclick = () => {
 
 const set_bannerT = (v) => (bannerT = v);
 const set_tipT = (v) => (tipT = v);
-export { setSel, renderSel, updCmdState, flashRes, tipT, hideTip, bannerT, feed, banner, hud, idleWorker, selArmy, updSpeedBtn, togglePause, openPause, resume, updGod, updSnd, set_bannerT, set_tipT };
+export { delAsk, setSel, renderSel, updCmdState, flashRes, tipT, hideTip, bannerT, feed, banner, hud, idleWorker, selArmy, updSpeedBtn, togglePause, openPause, resume, updGod, updSnd, set_bannerT, set_tipT };

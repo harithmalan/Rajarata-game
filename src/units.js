@@ -243,7 +243,7 @@ function pose(u, time) {
   v.lx = v.x;
   v.ly = v.y;
   if (gd > 3) v.step = 0;
-  else v.step += gd * (u.type == 'worker' || u.type == 'soldier' || u.type == 'archer' || u.type == 'demon' || u.type == 'hero' || u.type == 'fighter' ? 8.2 : 6.2);
+  else v.step += gd * (u.type == 'worker' || u.type == 'soldier' || u.type == 'archer' || u.type == 'demon' || u.type == 'hero' || u.type == 'fighter' || u.type == 'scout' || u.type == 'healer' ? 8.2 : 6.2);
   const going = gd > dt * 0.12;
   v.walk = going ? 0.12 : v.walk - dt;
   if (u.lunge > v.lg + 0.2) v.shot = time;
@@ -293,6 +293,9 @@ function kindOf(u) {
       return 'hero' + (e < 5 ? 1 : e);
     case 'fighter':
       return 'angam1';
+    case 'scout':
+    case 'healer':
+      return u.type + (e < 4 ? 1 : e);
   }
   return u.type + e;
 }

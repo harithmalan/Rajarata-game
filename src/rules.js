@@ -5,7 +5,7 @@ import { moveGroup, ecx, ecy, idx, spawnAt } from './sim.js';
 import { demo } from './demo.js';
 import { isP, ally } from './data.js';
 import { tellAll, tell, bus } from './cmd.js';
-import { storyCheck, chMedal } from './story.js';
+import { storyCheck, chMedal, addRun } from './story.js';
 import { dropMatch } from './save.js';
 import { showResult } from './screens.js';
 
@@ -165,6 +165,7 @@ function endGame(win, why) {
       val = b ? Math.round((b.hp / b.max) * 100) / 100 : 0;
     } else val = Math.round(G.t);
     medal = chMedal(ch, val);
+    addRun(ch, val);
     const p = SV[ch.id];
     if (!p || (ch.score == 'hp' ? val > p.v : val < p.v)) {
       SV[ch.id] = { v: val, m: Math.max(medal, p ? p.m : 0) };
@@ -172,10 +173,39 @@ function endGame(win, why) {
     } else p.m = Math.max(p.m, medal);
     persist();
   }
+  logGame(win, val);
   if (win || medal) {
     [660, 880, 1320].forEach((f, i) => setTimeout(() => snd(f, 0.2), i * 130));
   } else snd(160, 0.4, 'sawtooth', 0.05);
   setTimeout(() => showResult(win, medal, val, best, why), 900);
+}
+
+/* a line in the records for every game that is played to the end */
+function logGame(win, val) {
+  const ch = G.opt.ch || G.opt.st,
+    S = G.stat,
+    L = save.runs || (save.runs = []);
+  L.unshift({
+    d: Date.now(),
+    m: G.mp ? 'online' : G.mode,
+    n: ch ? ch.name : G.mode == 'survival' ? 'Survival' : (G.opt.cfg && G.opt.cfg.size) || '1v1',
+    w: win ? 1 : 0,
+    t: Math.round(G.t),
+    k: S.kills,
+    l: S.lost,
+    e: G.era[1],
+    v: G.mode == 'survival' ? val : undefined,
+    df: G.mode == 'skirmish' && !G.mp ? G.diff : undefined,
+  });
+  L.length = Math.min(L.length, 40);
+  const C = save.car || (save.car = { g: 0, w: 0, t: 0, k: 0, l: 0, ga: 0 });
+  C.g++;
+  C.w += win ? 1 : 0;
+  C.t += Math.round(G.t);
+  C.k += S.kills;
+  C.l += S.lost;
+  C.ga += Math.round(S.gath.food + S.gath.wood + S.gath.stone + S.gath.gem);
+  persist();
 }
 
 export { waveTick, nearestOf, checkEnd, endMatch, endGame };

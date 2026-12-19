@@ -71,7 +71,7 @@ function setTile(i, t, amt = 0) {
 const buildable = (t) => t.t == 'g' || t.t == 'd' || t.t == 's' || t.t == 'x';
 function addB(team, type, tx, ty, done) {
   const d = BL[type],
-    mh = d.hp * (G.tech[team] && G.tech[team].masonry ? 1.3 : 1),
+    mh = d.hp * (G.tech[team] && G.tech[team].masonry ? 1.3 : 1) * (d.wall && G.tech[team] && G.tech[team].ramparts ? 1.6 : 1),
     b = {
       id: G.nid++,
       kind: 'b',
@@ -175,6 +175,7 @@ function spawnAt(team, type, x, y) {
     scan: Math.random() * 0.5,
     fem: type == 'worker' && nextFem(team),
     stance: 'agg',
+    auto: d.scout ? 'scout' : 0,
   };
   G.ents.push(u);
   return u;
@@ -219,8 +220,9 @@ function initPath() {
   cl = new Uint32Array(G.N);
   gen = 0;
 }
-function astar(sx, sy, goals, maxIt = 16000) {
+function astar(sx, sy, goals, maxIt = 0) {
   const n = G.n;
+  if (!maxIt) maxIt = G.N + 64;
   sx = Math.max(0, Math.min(n - 1, Math.round(sx)));
   sy = Math.max(0, Math.min(n - 1, Math.round(sy)));
   const st = sy * n + sx;
@@ -349,6 +351,7 @@ const spdOf = (u) => {
     (hasLM(u.team, 'ninearch') ? 1.2 : 1) *
     (u.type == 'rider' && G.era[u.team] >= 5 ? 1.25 : 1) *
     (u.sick > 0 ? 0.7 : 1) *
+    (u.slowT > G.t ? 0.5 : 1) *
     (G.tide > 0.5 && !U[u.type].air && !U[u.type].naval && onBar(u) ? 0.45 : 1);
   return u.st == 'move' && u.gs ? Math.min(u.gs, b) : b;
 };
@@ -392,6 +395,137 @@ function follow(u, dt) {
   if (Math.abs(fx) > 0.05) u.face = fx > 0 ? 1 : -1;
   u.anim += dt * 10;
   return false;
+}
+
+/* healers treat the most hurt friend in reach, and walk over to one they can see */
+const healable = (u, e) =>
+  e !== u && e.kind == 'u' && !e.gar && e.hp > 0 && e.hp < e.max && ally(u.team, e.team) && U[e.type] && !U[e.type].veh && !U[e.type].air && !U[e.type].naval && e.type != 'demon';
+function healTick(u, d, dt) {
+  u.ht = (u.ht || 0) - dt;
+  if (u.ht > 0) return;
+  u.ht = 0.5;
+  let best = null,
+    bv = 1,
+    far = null,
+    fd = 1e9;
+  for (const e of G.ents) {
+    if (!healable(u, e)) continue;
+    const q = Math.hypot(e.x - u.x, e.y - u.y);
+    if (q <= d.rng) {
+      const v = e.hp / e.max;
+      if (v < bv) {
+        bv = v;
+        best = e;
+      }
+    } else if (q < d.sight + 1 && q < fd && e.hp < e.max * 0.85) {
+      fd = q;
+      far = e;
+    }
+  }
+  if (best) {
+    best.hp = Math.min(best.max, best.hp + d.healer * 0.5 * eraMul(u.team));
+    u.lunge = 1;
+    u.aimT = best;
+    const fx = best.x - best.y - (u.x - u.y);
+    if (Math.abs(fx) > 0.05) u.face = fx > 0 ? 1 : -1;
+    if (G.vis[idx(clampI(best.x), clampI(best.y))] || best.team == 1) {
+      const [ix, iy] = iso(best.x, best.y);
+      G.fx.push({ k: 'ring', x: ix, y: iy, l: 0.7, c: 'rgba(110,230,130,.9)' });
+    }
+  } else if (far && u.st == 'idle' && !u.auto) {
+    const s = freeNear(Math.round(far.x), Math.round(far.y), 2);
+    if (s) {
+      order(u, { st: 'move', dest: s });
+      u.post = u.post || [Math.round(u.x), Math.round(u.y)];
+    }
+  }
+}
+/* a scout on Explore walks to the nearest land nobody on its side has seen, and runs from a fight */
+function scoutNext(u) {
+  const V = sideVis(G.side[u.team] || u.team).exp,
+    n = G.n,
+    x0 = Math.round(u.x),
+    y0 = Math.round(u.y);
+  if (G.t - (u.hurtT || -9) < 2.5) {
+    const e = findEnemy(u, 7);
+    if (e) {
+      const dx = u.x - ecx(e),
+        dy = u.y - ecy(e),
+        q = Math.hypot(dx, dy) || 1,
+        s = freeNear(clampI(u.x + (dx / q) * 7), clampI(u.y + (dy / q) * 7), 4);
+      if (s) {
+        order(u, { st: 'move', dest: s });
+        return;
+      }
+    }
+  }
+  const tried = u.sTry || (u.sTry = new Set());
+  let best = null,
+    bd = 1e9;
+  for (let r = 6; r < n && !best; r += 3)
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2 + (u.id % 7) * 0.4,
+        x = Math.round(x0 + Math.cos(a) * r),
+        y = Math.round(y0 + Math.sin(a) * r);
+      if (!inb(x, y)) continue;
+      const i = idx(x, y);
+      if (V[i] || tried.has(i) || !tileWalk(i)) continue;
+      const q = Math.hypot(x - x0, y - y0) + (u.sdx != null ? Math.hypot(x - x0 - u.sdx * r, y - y0 - u.sdy * r) * 0.35 : 0);
+      if (q < bd) {
+        bd = q;
+        best = [x, y];
+      }
+    }
+  if (!best) {
+    u.auto = 0;
+    tell(u.team, ['feed', 'pin', 'Scout: there is nothing left to find']);
+    return;
+  }
+  tried.add(idx(best[0], best[1]));
+  if (tried.size > 60) tried.clear();
+  const d = Math.hypot(best[0] - x0, best[1] - y0) || 1;
+  u.sdx = (best[0] - x0) / d;
+  u.sdy = (best[1] - y0) / d;
+  order(u, { st: 'move', dest: best });
+}
+/* a unit that has a route but has not got anywhere for a while is shaken loose:
+   first a fresh route, then a step to the nearest open ground */
+function stuckTick(u, dt) {
+  if (!u.path || !u.path.length) {
+    u.sk = 0;
+    u.skx = u.x;
+    u.sky = u.y;
+    u.skn = 0;
+    return;
+  }
+  u.sk = (u.sk || 0) + dt;
+  if (u.sk < 1.4) return;
+  const m = Math.hypot(u.x - (u.skx ?? u.x), u.y - (u.sky ?? u.y));
+  u.sk = 0;
+  u.skx = u.x;
+  u.sky = u.y;
+  if (m > 0.3) {
+    u.skn = 0;
+    return;
+  }
+  u.skn = (u.skn || 0) + 1;
+  const here = idx(clampI(u.x), clampI(u.y));
+  if (!tileWalk(here) || u.skn >= 2) {
+    const s = freeNear(clampI(u.x), clampI(u.y), 4);
+    if (s && (s[0] != clampI(u.x) || s[1] != clampI(u.y) || u.skn >= 3)) {
+      u.x = s[0] + (Math.random() - 0.5) * 0.3;
+      u.y = s[1] + (Math.random() - 0.5) * 0.3;
+    }
+  }
+  const last = u.path[u.path.length - 1];
+  if (u.st == 'move' && u.dest) u.path = astar(u.x, u.y, [idx(u.dest[0], u.dest[1])]) || [];
+  else if (u.st == 'move' && last) u.path = astar(u.x, u.y, [idx(last[0], last[1])]) || [];
+  else u.path = null;
+  u.rep = 0;
+  if (u.skn >= 5 && u.st == 'move') {
+    u.path = [];
+    u.skn = 0;
+  }
 }
 
 /* ---------- orders ---------- */
@@ -589,6 +723,8 @@ function updUnit(u, dt) {
     updAir(u, dt);
     return;
   }
+  if (!d.naval && !u.gar) stuckTick(u, dt);
+  if (d.healer) healTick(u, d, dt);
   if (u.st == 'gar') {
     if (!u.gar || !alive(u.gar)) {
       ungar(u);
@@ -633,7 +769,11 @@ function updUnit(u, dt) {
     u.scan -= dt;
     if (u.scan <= 0) {
       u.scan = 0.5;
-      if (u.type != 'worker') {
+      if (u.auto == 'scout') {
+        scoutNext(u);
+        return;
+      }
+      if (u.type != 'worker' && !d.passive) {
         const e = findEnemy(u, u.stance == 'hold' ? d.rng + 0.5 : d.sight);
         if (e) attack(u, e);
         else if (u.stance == 'def' && u.post && Math.hypot(u.x - u.post[0], u.y - u.post[1]) > 1.5)
@@ -708,11 +848,17 @@ function updUnit(u, dt) {
         return;
       }
       u.rep -= dt;
-      if (!u.path || u.rep <= 0) {
-        u.rep = 0.6;
-        const ti = idx(Math.round(t.x), Math.round(t.y));
+      const gx = ecx(t),
+        gy = ecy(t),
+        moved = u.pgt !== t || Math.hypot(gx - u.pgx, gy - u.pgy) > (dd > 8 ? 2.5 : 1.2);
+      if (!u.path || (u.rep <= 0 && (moved || !u.path.length))) {
+        const ti = idx(clampI(t.x != null ? t.x : gx), clampI(t.y != null ? t.y : gy));
         const goals = t.kind == 'b' ? ringGoals(t.tx, t.ty, t.s) : [ti, ...adjGoals(ti)].filter((i) => tileWalk(i));
-        u.path = astar(u.x, u.y, goals, 4000);
+        u.path = astar(u.x, u.y, goals);
+        u.pgt = t;
+        u.pgx = gx;
+        u.pgy = gy;
+        u.rep = u.path && u.path.partial ? 2.5 : 0.6;
         if (!u.path) {
           u.st = 'idle';
           u.tgt = null;
@@ -795,6 +941,7 @@ function fire(u, t, dm) {
   let k = 'arrow';
   const bd = u.kind == 'b' ? BL[u.type] : null;
   if (bd && bd.aa) k = 'missile';
+  else if (bd && bd.splash) k = era >= 6 ? 'plasma' : 'ball';
   else if (u.type == 'cannon') k = era >= 6 ? 'plasma' : 'ball';
   else if (u.type == 'tank') k = era >= 6 ? 'plasma' : 'shell';
   else if (u.type == 'truck' || u.type == 'heli') {
@@ -987,17 +1134,42 @@ const visT = (t, e) => {
   const V = sideVis(G.side[t]);
   return e.kind == 'b' ? !!V.exp[idx(e.tx, e.ty)] : !!V.vis[idx(clampI(e.x), clampI(e.y))];
 };
+const sprung = (b) => G.t - (b.trT ?? -99) < 6;
 const visE = (e) =>
   ally(1, e.team) ||
-  (e.kind == 'b'
+  (e.kind == 'b' && BL[e.type].trap && !sprung(e) ? false : e.kind == 'b'
     ? !!G.exp[idx(e.tx, e.ty)]
     : !!G.vis[idx(Math.max(0, Math.min(G.n - 1, Math.round(e.x))), Math.max(0, Math.min(G.n - 1, Math.round(e.y))))]);
+/* soldiers standing nearby come to help a friend, a villager or a building that is attacked */
+function callHelp(t, src) {
+  if ((t.callT || 0) > G.t) return;
+  t.callT = G.t + 1.2;
+  const x = ecx(t),
+    y = ecy(t),
+    sx = ecx(src),
+    sy = ecy(src);
+  let n = 0;
+  for (const u of G.ents) {
+    if (u.team != t.team || u.kind != 'u' || u.gar || u === t) continue;
+    const d = U[u.type];
+    if (!d.mil || d.passive || u.stance == 'hold' || d.naval) continue;
+    if (!(u.st == 'idle' || (u.st == 'move' && u.am) || (u.st == 'attack' && u.tgt && u.tgt.kind == 'b' && !d.siege))) continue;
+    if (Math.abs(u.x - x) > 9 || Math.abs(u.y - y) > 9 || Math.hypot(u.x - x, u.y - y) > 9) continue;
+    if (u.stance == 'def' && u.post && Math.hypot(sx - u.post[0], sy - u.post[1]) > 8) continue;
+    if (!canHit(u, src)) continue;
+    const am = u.am;
+    attack(u, src);
+    u.am = am;
+    if (++n >= 14) break;
+  }
+}
 function findEnemy(u, r) {
   let best = null,
     bd = 1e9;
   const sg = u.kind == 'u' && U[u.type] && U[u.type].siege;
   for (const e of G.ents) {
     if (e.hp <= 0 || e.gar || !foe(u.team, e.team)) continue;
+    if (e.kind == 'b' && BL[e.type].trap && !sprung(e)) continue;
     const ddx = ecx(e) - u.x,
       ddy = ecy(e) - u.y;
     if (ddx > r + 3 || ddx < -r - 3 || ddy > r + 3 || ddy < -r - 3) continue;
@@ -1024,6 +1196,17 @@ function hit(t, dm, src) {
   if (t.hp <= 0 || G.client) return;
   if (G.god && t.team == 1) return;
   if (buff(t.team, 'gara')) dm *= 0.7;
+  if (t.kind == 'b' && buff(t.team, 'lime') && (BL[t.type].wall || BL[t.type].atk)) dm *= 0.5;
+  if (G.shields && G.shields.length) {
+    const x = ecx(t),
+      y = ecy(t);
+    for (const s of G.shields)
+      if (s.team == t.team && Math.hypot(ecx(s) - x, ecy(s) - y) <= BL[s.type].shield + ((s.lv || 1) - 1)) {
+        dm *= 0.6;
+        s.glowT = G.t;
+        break;
+      }
+  }
   if (t.kind == 'b') dm /= 1 + 0.15 * ((t.lv || 1) - 1);
   if (isP(t.team) && nearBo(t.team, ecx(t), ecy(t))) dm *= 0.85;
   t.hp -= dm;
@@ -1043,8 +1226,11 @@ function hit(t, dm, src) {
   }
   if (
     t.kind == 'u' &&
-    (t.st == 'idle' || (t.st == 'move' && t.am)) &&
+    (t.st == 'idle' ||
+      (t.st == 'move' && t.am) ||
+      (t.st == 'attack' && t.tgt && t.tgt.kind == 'b' && !U[t.type].siege && src && src.kind == 'u' && dist(t, src) < U[t.type].rng + 2.5)) &&
     t.type != 'worker' &&
+    !U[t.type].passive &&
     src &&
     src.hp > 0 &&
     canHit(t, src)
@@ -1053,6 +1239,7 @@ function hit(t, dm, src) {
     attack(t, src);
     t.am = am;
   }
+  if (src && src.hp > 0 && foe(src.team, t.team) && isP(t.team)) callHelp(t, src);
   if (G.hum[t.team] && src && !G.demo && G.t - G.hitT[t.team] > 12) {
     G.hitT[t.team] = G.t;
     tell(
@@ -1200,15 +1387,56 @@ function updBuilding(b, dt) {
       }
     }
   }
+  if (d.trap) {
+    b.cd = (b.cd || 0) - dt;
+    if (b.cd <= 0) {
+      b.cd = 0.25;
+      const cx = ecx(b),
+        cy = ecy(b);
+      let n = 0;
+      for (const e of G.ents.slice())
+        if (
+          e.kind == 'u' &&
+          e.hp > 0 &&
+          !e.gar &&
+          foe(b.team, e.team) &&
+          !isAir(e) &&
+          !U[e.type].naval &&
+          Math.abs(e.x - cx) < 0.85 &&
+          Math.abs(e.y - cy) < 0.85
+        ) {
+          e.slowT = G.t + 3.5;
+          hit(e, d.trap * eraMul(b.team) * L * (e.type == 'demon' ? 0.5 : U[e.type].veh ? 0.7 : 1), b);
+          n++;
+        }
+      if (n) {
+        b.cd = 7;
+        b.trT = G.t;
+        if (!G.demo && (b.team == 1 || G.vis[idx(b.tx, b.ty)])) {
+          const [ix, iy] = iso(cx, cy);
+          for (let k = 0; k < 10; k++)
+            G.fx.push({ k: 'dust', x: ix + (Math.random() - 0.5) * 18, y: iy + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 26, vy: -8 - Math.random() * 16, l: 0.8, r: 3 + Math.random() * 3 });
+          AUD.hit(G.era[b.team] || 1, false, false, G.era[b.team] >= 5 ? 'shell' : '');
+          if (G.era[b.team] >= 5) AUD.boom();
+        }
+        if (G.hum[b.team]) tell(b.team, ['feed', 'axe', bname('pit', b.team) + ' caught an enemy']);
+      }
+    }
+  }
   if (d.atk) {
     b.cd -= dt;
     if (b.cd <= 0) {
       const gn = d.gar ? garCount(b) : 0,
-        e = findEnemy({ x: ecx(b), y: ecy(b), team: b.team, kind: 'b', type: b.type }, d.rng + (b.s - 1) / 2 + (L - 1) * 0.5);
+        sl = G.tech[b.team].slits && !d.lm && !d.aa,
+        e = findEnemy({ x: ecx(b), y: ecy(b), team: b.team, kind: 'b', type: b.type }, d.rng + (b.s - 1) / 2 + (L - 1) * 0.5 + (sl ? 1 : 0));
       if (e) {
         b.aimT = e;
         b.cd = d.cd / (1 + 0.35 * gn);
-        fire(b, e, d.atk * eraMul(b.team) * L * (1 + 0.15 * gn) * (e.kind == 'b' ? 0.35 : 1));
+        fire(
+          b,
+          e,
+          d.atk * eraMul(b.team) * L * (1 + 0.15 * gn) * (e.kind == 'b' ? 0.35 : 1) * (sl ? 1.3 : 1) * (buff(b.team, 'fire') ? 2 : 1),
+        );
       } else b.cd = 0.4;
     }
   }
@@ -1257,6 +1485,12 @@ function updBuilding(b, dt) {
             if (u.kind == 'u' && u.team == b.team && U[u.type].mil) {
               u.max *= 1.25;
               u.hp *= 1.25;
+            }
+        if (q.tech == 'ramparts')
+          for (const o of G.ents)
+            if (o.kind == 'b' && o.team == b.team && BL[o.type].wall) {
+              o.max *= 1.6;
+              o.hp *= 1.6;
             }
         if (q.tech == 'masonry')
           for (const o of G.ents)
@@ -1565,6 +1799,22 @@ function separate() {
   }
 }
 
+/* Iron caltrops: enemies near the buildings of a team that scattered them walk slowly and bleed */
+function thornTick() {
+  for (const t in G.buff) {
+    if (!buff(+t, 'thorn')) continue;
+    const bs = G.ents.filter((e) => e.kind == 'b' && e.team == +t),
+      dm = 2.5 * eraMul(+t);
+    for (const u of G.ents.slice())
+      if (u.kind == 'u' && u.hp > 0 && !u.gar && foe(+t, u.team) && !isAir(u) && !U[u.type].naval)
+        for (const b of bs)
+          if (distRect(u, b) < 3.5) {
+            u.slowT = G.t + 0.8;
+            hit(u, dm, null);
+            break;
+          }
+  }
+}
 function tick(dt) {
   G.t += dt;
   if (G.god) {
@@ -1576,6 +1826,12 @@ function tick(dt) {
       else updBuilding(e, dt);
     }
   G.proj = G.proj.filter((p) => updProj(p, dt));
+  G.shields = G.ents.filter((e) => e.kind == 'b' && e.done && BL[e.type].shield);
+  G.thT = (G.thT || 0) - dt;
+  if (G.thT <= 0) {
+    G.thT = 0.5;
+    thornTick();
+  }
   separate();
   updCritters(dt);
   for (const A of G.ais) if (A) aiTick(A, dt);

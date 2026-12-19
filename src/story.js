@@ -430,31 +430,29 @@ function storyCheck() {
       break;
   }
 }
-const RIV = ['Ruhuna Lords', 'Malaya Clan', 'Kotte Traders', 'Jaffna Fleet', 'Galle Merchants'];
+/* your own finished runs on this device, best first, with the day they were played */
+const runKey = (ch) => (ch.story ? 's:' : 'c:') + ch.id;
+const day = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 function chBoard(ch) {
-  const m = ch.med,
-    r =
-      ch.score == 'hp'
-        ? [
-            [0, 0.92],
-            [1, 0.8],
-            [2, 0.6],
-            [3, 0.38],
-            [4, 0.15],
-          ].map(([i, v]) => ({ n: RIV[i], v }))
-        : [
-            [0, m[0] * 0.88],
-            [1, m[0] * 1.04],
-            [2, m[1] * 0.97],
-            [3, m[1] * 1.12],
-            [4, m[2] * 0.9],
-          ].map(([i, v]) => ({ n: RIV[i], v: Math.round(v) }));
-  const me = (ch.story ? save.st : save.ch)[ch.id];
-  if (me) r.push({ n: 'Your kingdom', v: me.v, you: 1 });
-  return r.sort((a, b) => (ch.score == 'hp' ? b.v - a.v : a.v - b.v));
+  const L = ((save.top || {})[runKey(ch)] || []).slice(),
+    me = (ch.story ? save.st : save.ch)[ch.id];
+  if (!L.length && me) L.push({ v: me.v, d: 0 });
+  return L.sort((a, b) => (ch.score == 'hp' ? b.v - a.v : a.v - b.v))
+    .slice(0, 5)
+    .map((r) => ({ n: r.d ? day(r.d) : 'Earlier best', v: r.v, you: !!r.d && r.d === save.lastRun }));
+}
+function addRun(ch, v) {
+  const T = save.top || (save.top = {}),
+    k = runKey(ch),
+    L = T[k] || (T[k] = []),
+    d = Date.now();
+  L.push({ v, d });
+  L.sort((a, b) => (ch.score == 'hp' ? b.v - a.v : a.v - b.v));
+  L.length = Math.min(L.length, 5);
+  save.lastRun = d;
 }
 const chMedal = (ch, v) =>
   ch.score == 'hp' ? (v >= ch.med[0] ? 3 : v >= ch.med[1] ? 2 : 1) : v <= ch.med[0] ? 3 : v <= ch.med[1] ? 2 : 1;
 const chFmt = (ch, v) => (ch.score == 'hp' ? Math.round(v * 100) + '%' : mmss(v));
 
-export { ST, startStory, storyTick, storyProg, storyCheck, chBoard, chMedal, chFmt };
+export { ST, startStory, storyTick, storyProg, storyCheck, chBoard, chMedal, chFmt, addRun, day };

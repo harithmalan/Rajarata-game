@@ -3,10 +3,11 @@ import { nightF } from './data.js';
 import { SFX64 } from './sfx.js';
 
 /* ---------- audio: music, sound effects, nature, voices ----------
-   Music: Kevin MacLeod (incompetech.com), CC BY 4.0, in public/music.
+   Music: Kevin MacLeod (incompetech.com), CC BY 4.0, in public/music. The opening film has its own sound (film.js).
    Effects: CC0 recordings in public/snd, a few made in code. The credits are in README.md and in the help screen. */
 const SCENES = {
   film: ['armies'],
+  hush: [],
   menu: ['waltz', 'frost', 'tales'],
   e1: ['lord', 'tales'],
   e2: ['dhaka', 'lord'],
@@ -136,7 +137,7 @@ const AUD = (() => {
   }
   function conduct() {
     if (!ac) return;
-    const on = save.music !== 0 && !document.hidden && ac.state == 'running';
+    const on = save.music !== 0 && !document.hidden && ac.state == 'running' && forced != 'hush';
     if (!on) {
       for (const k in TR) TR[k].el.pause();
       return;

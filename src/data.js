@@ -9,7 +9,7 @@ const ERAS = [
   { name: 'Polonnaruwa', yr: '1055', icon: 'samudra', cost: { food: 250, wood: 150 }, t: 22 },
   { name: 'Kandy', yr: '1469', icon: 'kpalace', cost: { food: 400, wood: 250, gem: 100 }, t: 26 },
   { name: 'Ceylon', yr: '1815', icon: 'tea', cost: { food: 550, wood: 300, stone: 150, gem: 200 }, t: 30 },
-  { name: 'Modern Lanka', yr: '1972', icon: 'lotus', cost: { food: 700, wood: 350, stone: 250, gem: 300 }, t: 34 },
+  { name: 'Modern Lanka', yr: '2027', icon: 'lotus', cost: { food: 700, wood: 350, stone: 250, gem: 300 }, t: 34 },
   { name: 'Lanka 3000', yr: '3000', icon: 'spire', cost: { food: 900, wood: 450, stone: 350, gem: 450 }, t: 38 },
 ];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -133,6 +133,41 @@ const U = {
     mil: 1,
     d: 'Master of the old fighting art: fast, and deadly to archers and cannons',
   },
+  scout: {
+    name: 'Scout',
+    hp: 70,
+    atk: 4,
+    rng: 0.7,
+    cd: 1.1,
+    spd: 3.2,
+    sight: 12,
+    cost: { food: 55 },
+    t: 9,
+    pop: 1,
+    icon: 'pin',
+    mil: 1,
+    scout: 1,
+    passive: 1,
+    d: 'Quick feet and sharp eyes: sees far, and with Explore maps the land by itself, running from danger',
+  },
+  healer: {
+    name: 'Healer',
+    hp: 80,
+    atk: 0,
+    rng: 3.2,
+    cd: 1,
+    spd: 1.9,
+    sight: 6,
+    cost: { food: 60, gem: 45 },
+    t: 12,
+    pop: 1,
+    icon: 'heart',
+    era: 2,
+    mil: 1,
+    healer: 7,
+    passive: 1,
+    d: 'Walks with the army and heals the hurt around them: soldiers, riders and villagers',
+  },
   demon: { name: 'Mahasona', hp: 450, atk: 16, rng: 0.8, cd: 1.5, spd: 1.5, sight: 8, cost: {}, t: 1, pop: 0, icon: 'mask' },
   cannon: {
     name: 'Cannon',
@@ -207,6 +242,8 @@ const U = {
   },
 };
 const UN = {
+  scout: ['', 'Scout', 'Scout', 'Scout', 'Scout', 'Recon', 'Recon drone pilot'],
+  healer: ['', 'Vedarala', 'Vedarala', 'Vedarala', 'Doctor', 'Medic', 'Medic'],
   hero: ['', 'Dutugemunu', 'Parakramabahu', 'Rajasinha', 'Keppetipola', 'General', 'Star commander'],
   boat: ['', 'Oruwa', 'Oruwa', 'Oruwa', 'Oruwa', 'Motorboat', 'Hover boat'],
   demon: ['', 'Mahasona', 'Mahasona', 'Mahasona', 'Mahasona', 'Mahasona', 'Mahasona'],
@@ -225,6 +262,8 @@ const BN = {
   heal: ['', 'Ayurveda hall', 'Ayurveda hall', 'Ayurveda hall', 'Ayurveda hall', 'Ayurveda clinic', 'Wellness pod'],
   builder: ['', 'Builder hut', 'Builder hut', 'Builder hut', 'Works yard', 'Works depot', 'Drone bay'],
   hospital: ['', '', '', '', 'Hospital', 'Hospital', 'Med-centre'],
+  pit: ['', 'Spike pit', 'Spike pit', 'Spike pit', 'Spike pit', 'Tripwire mine', 'Plasma mine'],
+  bastion: ['', '', '', 'Bastion', 'Star fort', 'Gun battery', 'Rail battery'],
 };
 const bname = (t, team) => (BN[t] && BN[t][G.era[team]]) || BL[t].name;
 const uname = (t, team) => (UN[t] || [])[G.era[team]] || U[t].name;
@@ -240,7 +279,7 @@ const BL = {
     atk: 5,
     rng: 6,
     cd: 2,
-    train: ['worker', 'hero'],
+    train: ['worker', 'scout', 'hero'],
     tech: ['baskets', 'masonry'],
     drop: 1,
     icon: 'palace',
@@ -310,6 +349,7 @@ const BL = {
     icon: 'tower',
     era: 2,
     gar: 5,
+    tech: ['slits', 'ramparts'],
   },
   heal: {
     name: 'Ayurveda hall',
@@ -322,6 +362,7 @@ const BL = {
     hrng: 3,
     icon: 'heal',
     era: 2,
+    train: ['healer'],
   },
   market: { name: 'Market', s: 2, hp: 700, sight: 4, cost: { wood: 175 }, t: 24, icon: 'market', era: 2 },
   cinnamon: {
@@ -451,6 +492,61 @@ const BL = {
   },
   wall: { name: 'Wall', s: 1, hp: 650, sight: 2, cost: { stone: 6, wood: 4 }, t: 4, icon: 'wall', wall: 1 },
   gate: { name: 'Gate', s: 1, hp: 1000, sight: 3, cost: { stone: 20, wood: 15 }, t: 10, icon: 'gate', wall: 1 },
+  pit: {
+    name: 'Spike pit',
+    s: 1,
+    hp: 160,
+    sight: 1,
+    cost: { wood: 35 },
+    t: 6,
+    flat: 1,
+    trap: 55,
+    icon: 'axe',
+    d: 'A hidden pit of sharp stakes. Enemies cannot see it. It hurts and slows whoever walks in, then sets itself again',
+  },
+  bastion: {
+    name: 'Bastion',
+    s: 2,
+    hp: 2400,
+    sight: 8,
+    cost: { stone: 260, wood: 120, gem: 60 },
+    t: 40,
+    atk: 26,
+    rng: 8,
+    cd: 2.8,
+    splash: 1,
+    gar: 8,
+    icon: 'cannon',
+    era: 3,
+    d: 'A star fort with cannons. Its shells burst among a crowd. People inside make it fire faster',
+  },
+  bunker: {
+    name: 'Bunker',
+    s: 1,
+    hp: 1800,
+    sight: 7,
+    cost: { stone: 160, wood: 60 },
+    t: 24,
+    atk: 6,
+    rng: 6.5,
+    cd: 0.3,
+    gar: 6,
+    icon: 'shield',
+    era: 5,
+    d: 'Sandbags and concrete with a machine gun. Hard to break, fast to shoot',
+  },
+  dome: {
+    name: 'Shield dome',
+    s: 1,
+    hp: 1200,
+    sight: 6,
+    cost: { gem: 260, stone: 160 },
+    t: 28,
+    shield: 6,
+    icon: 'bolt',
+    era: 6,
+    d: 'Your people and buildings within 6 tiles take 40% less damage',
+  },
   fishhut: { name: 'Fishing hut', s: 1, hp: 350, sight: 5, cost: { wood: 60 }, t: 12, train: ['boat'], icon: 'fish', shore: 1 },
   pen: {
     name: 'Buffalo pen',
@@ -567,6 +663,8 @@ const BUILDS = [
   'angam',
   'stable',
   'tower',
+  'bastion',
+  'pit',
   'wall',
   'gate',
   'heal',
@@ -578,6 +676,8 @@ const BUILDS = [
   'garage',
   'airfield',
   'aa',
+  'bunker',
+  'dome',
   'palace',
 ];
 const LMS = ['sigiriya', 'samudra', 'kpalace', 'ninearch', 'lighthouse', 'lotus', 'indhall', 'spire'];
@@ -586,6 +686,8 @@ const TECH = {
   masonry: { name: 'Masonry', cost: { stone: 150, wood: 100 }, t: 24, era: 2 },
   steel: { name: 'Steel weapons', cost: { wood: 100, gem: 100 }, t: 24, era: 2 },
   armor: { name: 'Padded armour', cost: { food: 120, gem: 100 }, t: 24, era: 3 },
+  slits: { name: 'Arrow slits', d: 'Towers, forts and bunkers hit 30% harder and reach 1 tile further', cost: { wood: 120, stone: 80 }, t: 22, era: 2 },
+  ramparts: { name: 'Ramparts', d: 'Walls and gates get 60% more health', cost: { stone: 180, wood: 60 }, t: 24, era: 2 },
 };
 const eraOK = (team, d) => !d.era || G.era[team] >= d.era;
 const RITS = {
@@ -726,6 +828,7 @@ function canHit(a, t) {
   if (!ad) return true;
   const ta = isAir(t);
   if (ad.aa) return ta;
+  if (!ad.atk && a.kind == 'u') return false;
   if (ta) return !!(ad.ranged || (a.kind == 'b' && ad.atk)) && !ad.noair;
   return true;
 }

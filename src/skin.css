@@ -1313,3 +1313,34 @@ body.film #s-cine {
     font-size: 22px;
   }
 }
+
+/* destroy: red, and it glows while waiting for the second press */
+.cmd.del {
+  background: radial-gradient(90% 70% at 50% 32%, #ffe2d8 0%, #e9937a 70%, #a63a24 100%);
+  color: #4a120a;
+}
+.cmd.del.arm {
+  background: radial-gradient(90% 70% at 50% 32%, #fff 0%, #ff6a4a 60%, #b0180a 100%);
+  color: #fff;
+  box-shadow: 0 0 0 2px #ffd2c4, 0 0 14px #ff5a3a;
+  animation: delpulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes delpulse {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* the career numbers on the records screen, each with a small word under it */
+.stats.car > div > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.stats.car em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a6b3f;
+  letter-spacing: 0.02em;
+}

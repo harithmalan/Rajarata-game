@@ -1,5 +1,5 @@
 import { BL, eraOK } from './data.js';
-import { ecx, ecy, nearestRes, pay, addB, buildOrder, inb, isWater, idx, buildable, sideVis, hasB } from './sim.js';
+import { ecx, ecy, nearestRes, pay, addB, buildOrder, inb, isWater, idx, buildable, sideVis, hasB, tileWalk } from './sim.js';
 import { G } from './core.js';
 
 function aiBuild(A, k, bung, workers) {
@@ -50,9 +50,21 @@ function findSpot(team, k, cx, cy, r0) {
       const a = (i / (r * 8)) * 6.283 + team * 1.3,
         x = Math.round(cx + Math.cos(a) * r),
         y = Math.round(cy + Math.sin(a) * r);
-      if (canPlace(team, k, x, y, true, 1)) return [x, y];
+      if (canPlace(team, k, x, y, true, 1) && (BL[k].flat || BL[k].wall || openRing(x, y, BL[k].s))) return [x, y];
     }
   return null;
+}
+/* the computer leaves a walkway round what it builds, so it never shuts its own people in */
+function openRing(tx, ty, s) {
+  let n = 0,
+    bad = 0;
+  for (let y = ty - 1; y <= ty + s; y++)
+    for (let x = tx - 1; x <= tx + s; x++) {
+      if (x >= tx && x < tx + s && y >= ty && y < ty + s) continue;
+      n++;
+      if (!inb(x, y) || !tileWalk(idx(x, y))) bad++;
+    }
+  return bad <= n * 0.25;
 }
 function canPlace(team, k, tx, ty, ignoreFog, gap = 0) {
   const d = BL[k],
