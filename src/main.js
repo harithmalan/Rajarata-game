@@ -10,6 +10,9 @@ import '@fontsource/abhaya-libre/sinhala-600.css';
 import '@fontsource/abhaya-libre/sinhala-800.css';
 import './style.css';
 import './skin.css';
+// offline cache for the website; the Android app (Capacitor) and the Windows app carry the game inside them
+if (import.meta.env.PROD && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor)
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));
 import * as core from './core.js';
 import * as data from './data.js';
 import * as story from './story.js';

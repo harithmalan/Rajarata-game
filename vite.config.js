@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'prompt',
-      injectRegister: 'auto',
+      injectRegister: false, // registered in main.js, only on the website (not in the Android or Windows app)
       includeAssets: ['icon.svg', 'icon-192.png'],
       workbox: {
         // the game itself is stored at once; big files are stored the first time they are used

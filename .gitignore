@@ -2,3 +2,11 @@ node_modules/
 dist/
 *.log
 .vercel
+
+# signing keys: never publish
+keys/
+# native build output
+android/app/build/
+android/.gradle/
+android/build/
+release/

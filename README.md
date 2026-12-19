@@ -53,6 +53,15 @@ Everything you see is a 3D model made by a script and rendered in Blender. Each 
 
 The words of the film are in `src/film.js` and can be changed without rendering.
 
+## Android and Windows apps
+
+The same game is wrapped as an Android app (Capacitor) and a Windows program (Electron). Both carry the whole game inside them and work offline; online play works as on the website.
+
+- **Windows**: `npm run build:pc` writes `release/Rajarata-Setup-<version>.exe` (installer) and `release/Rajarata-<version>-portable.exe` (runs without installing). `npm run pc` opens it without packaging. F11 toggles full screen.
+- **Android**: `npm run build:android` copies the game into `android/`, then in `android/` run `gradlew bundleRelease` (the `.aab` for Google Play, in `app/build/outputs/bundle/release/`) or `gradlew assembleRelease` (an `.apk` to install directly). Needs the Android SDK and Java 17 or 21. Raise `versionCode` in `android/app/build.gradle` for every upload to Google Play.
+- **Signing key**: release builds are signed with the upload key in `keys/` (`rajarata-upload.jks` and `keystore.properties`). That folder is kept out of git. Keep a backup somewhere safe: every update to Google Play must be signed with the same key.
+- **Privacy policy** for the store listing: `privacy.html` on the website.
+
 ## Credits
 
 - **Film music**: NoToneTyrone, "Voices of Bulgaria", licensed under [Creative Commons BY 3.0](https://creativecommons.org/licenses/by/3.0/) ([soundcloud.com/notonetyrone](https://soundcloud.com/notonetyrone)), found through BreakingCopyright. It plays under the storyteller in the opening film.

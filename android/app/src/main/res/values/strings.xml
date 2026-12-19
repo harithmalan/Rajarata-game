@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rajarata</string>
+    <string name="title_activity_main">Rajarata</string>
+    <string name="package_name">com.rajarata.game</string>
+    <string name="custom_url_scheme">com.rajarata.game</string>
+</resources>
