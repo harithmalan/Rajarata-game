@@ -45,6 +45,15 @@ import * as deeds from './deeds.js';
 import * as guide from './guide.js';
 import * as thumbs from './thumbs.js';
 import * as units from './units.js';
+// the styles are in: the splash in index.html fades into the loading screen
+document.documentElement.classList.add('rj-up');
+{
+  const b = document.getElementById('boot');
+  if (b) {
+    b.classList.add('out');
+    setTimeout(() => b.remove(), 700);
+  }
+}
 
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.RJ = { ...{ core }, ...{ data }, ...{ story }, ...{ world }, ...{ map }, ...{ setup }, ...{ sim }, ...{ place }, ...{ rules }, ...{ ai }, ...{ vision }, ...{ cmd }, ...{ save }, ...{ draw }, ...{ ground }, ...{ render }, ...{ minimap }, ...{ audio }, ...{ input }, ...{ ui }, ...{ screens }, ...{ demo }, ...{ loop }, ...{ net }, ...{ lobby }, ...{ boot }, ...{ tutorial }, deeds, guide, thumbs, units };
 

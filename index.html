@@ -8,7 +8,50 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Build a kingdom through six eras of Sri Lanka. A free strategy game with online team battles.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png">
+<style id="boot-css">
+/* first paint: shown before any other file arrives, until the game's own loading screen takes over */
+html,body{margin:0;background:#1b0e07}
+html:not(.rj-up) body>:not(#boot){visibility:hidden}
+#boot{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;overflow:hidden;color:#ffe9b8;font-family:Cinzel,Georgia,'Times New Roman',serif;text-align:center;
+ background:radial-gradient(ellipse 70% 45% at 50% 52%,#f0a85e 0%,#b45e32 45%,transparent 75%),linear-gradient(180deg,#1b0e07 0%,#4a2414 40%,#8f4626 100%);transition:opacity .6s ease}
+#boot.out{opacity:0;pointer-events:none}
+#boot svg{width:min(560px,84vw,90vh);margin-bottom:1vh;height:auto;display:block;overflow:visible}
+#boot .bt-sun{transform-origin:220px 196px;animation:bt-rise 2.6s cubic-bezier(.2,.7,.2,1) both}
+#boot .bt-line{fill:none;stroke:#ffe7b0;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:bt-draw 2s .3s ease-in-out forwards}
+#boot .bt-fill{opacity:0;animation:bt-in .9s 2s ease forwards}
+#boot .bt-tip{opacity:0;animation:bt-in .5s 2.2s ease forwards,bt-glint 2.4s 2.7s ease-in-out infinite}
+#boot .bt-ref{opacity:.22;transform:scaleY(-1);transform-origin:220px 200px;animation:bt-ripple 3.2s ease-in-out infinite}
+#boot h1{margin:0;font-weight:900;font-size:clamp(38px,7.5vw,84px);letter-spacing:.08em;line-height:1;color:#ffe2a0;text-shadow:0 3px 14px rgba(0,0,0,.7);opacity:0;animation:bt-in .8s .5s ease forwards}
+#boot .bt-si{font:800 clamp(20px,3vw,30px)/1 'Abhaya Libre','Noto Serif Sinhala','Iskoola Pota','Nirmala UI',serif;color:#ffd27a;opacity:0;animation:bt-in .8s .8s ease forwards}
+#boot .bt-go{position:relative;width:min(220px,50vw);height:2px;margin-top:1vh;background:rgba(255,226,160,.18);overflow:hidden;border-radius:2px}
+#boot .bt-go i{position:absolute;inset:0 auto 0 0;width:38%;background:linear-gradient(90deg,transparent,#ffd27a,transparent);animation:bt-sweep 1.5s ease-in-out infinite}
+#boot p{margin:0;font:600 13px/1.4 system-ui,'Segoe UI',sans-serif;letter-spacing:.04em;color:rgba(255,233,184,.7)}
+@keyframes bt-draw{to{stroke-dashoffset:0}}
+@keyframes bt-in{to{opacity:1}}
+@keyframes bt-rise{from{transform:translateY(46px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes bt-glint{50%{filter:drop-shadow(0 0 6px #ffd27a) brightness(1.4)}}
+@keyframes bt-ripple{0%,100%{transform:scaleY(-1) skewX(0)}50%{transform:scaleY(-1) skewX(1.6deg) translateX(-2px)}}
+@keyframes bt-sweep{from{left:-40%}to{left:100%}}
+@media (prefers-reduced-motion:reduce){#boot *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style>
 </head><body>
+<div id="boot" role="status" aria-label="Loading Rajarata">
+ <svg viewBox="0 0 440 260" aria-hidden="true">
+  <defs><linearGradient id="bt-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="bt-m" maskUnits="userSpaceOnUse" x="0" y="199" width="440" height="80"><rect x="0" y="199" width="440" height="70" fill="url(#bt-f)"/></mask><radialGradient id="bt-g"><stop offset="0" stop-color="#fff1c4"/><stop offset=".35" stop-color="#ffc56e" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient></defs>
+  <circle class="bt-sun" cx="220" cy="150" r="118" fill="url(#bt-g)"/>
+  <rect x="-3000" y="200" width="6440" height="3000" fill="#24120a"/><path d="M-3000 200.5H3440" stroke="#ffcf8a" stroke-opacity=".5"/>
+  <g mask="url(#bt-m)"><g class="bt-ref"><g class="bt-fill"><path fill="#f6ecd6" d="M128 200H312V188H298V178H284V172H272A52 54 0 0 0 168 172H156V178H142V188H128Z"/><path fill="#e9dcc0" d="M205 118V104H235V118Z"/><path fill="#d9b25a" d="M209 104L220 50L231 104Z"/></g></g></g>
+  <g><path class="bt-line" pathLength="1" d="M128 200H312V188H298V178H284V172H272A52 54 0 0 0 168 172H156V178H142V188H128Z"/>
+   <path class="bt-line" pathLength="1" d="M205 118V104H235V118M209 104L220 50L231 104"/>
+   <g class="bt-fill"><path fill="#f6ecd6" d="M128 200H312V188H298V178H284V172H272A52 54 0 0 0 168 172H156V178H142V188H128Z"/><path fill="#e9dcc0" d="M205 118V104H235V118Z"/><path fill="#d9b25a" d="M209 104L220 50L231 104Z"/></g>
+   <circle class="bt-tip" cx="220" cy="47" r="4" fill="#ffd27a"/></g>
+  <path d="M60 214h90M250 224h130M120 236h70" stroke="#ffd9a0" stroke-opacity=".25" stroke-width="1.5" stroke-linecap="round"/>
+ </svg>
+ <h1>RAJARATA</h1>
+ <div class="bt-si">රජරට</div>
+ <div class="bt-go"><i></i></div>
+ <p>Opening the gates of the kingdom</p>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-food" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-120" y="-24" width="240" height="192" preserveAspectRatio="none"/></symbol>
 <symbol id="i-wood" class="pic" viewBox="0 0 24 24"><image href="./icons.webp" x="-216" y="-72" width="240" height="192" preserveAspectRatio="none"/></symbol>

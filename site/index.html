@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rajarata · Free strategy game of Sri Lanka</title>
+<meta name="description" content="Rajarata is a free strategy game. Build a Sri Lankan kingdom and lead it through six eras, from Anuradhapura to the year 3000. Play in your browser on PC and phone, alone or online with friends.">
+<meta property="og:title" content="Rajarata · Free strategy game of Sri Lanka">
+<meta property="og:description" content="Build a kingdom and lead it through 2,500 years, from Anuradhapura to Lanka 3000. Free in your browser.">
+<meta property="og:image" content="media/film-sigiriya.webp">
+<meta name="theme-color" content="#1a100a">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/cinzel-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Rajarata home">
+    <img src="media/icon.png" alt="" width="34" height="34">
+    <span>Rajarata</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#eras">Eras</a>
+    <a href="#story">Story</a>
+    <a href="#modes">Modes</a>
+    <a href="#world">World</a>
+    <a href="#platforms">Platforms</a>
+  </nav>
+  <a class="btn btn-gold btn-sm" href="https://rajarata.vercel.app/">Play free</a>
+</header>
+
+<main id="main">
+
+<!-- the opening film runs behind the name -->
+<section class="hero" id="top">
+  <video class="hero-film" src="media/loop.mp4" poster="media/film-sigiriya.webp" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="hero-shade"></div>
+  <div class="hero-in">
+    <p class="hero-si" lang="si">රජරට</p>
+    <h1 class="hero-name">Rajarata</h1>
+    <p class="hero-line">Build a Sri Lankan kingdom and lead it through 2,500 years, from the tanks of Anuradhapura to the Sky Spire of the year 3000.</p>
+    <div class="hero-act">
+      <a class="btn btn-gold" href="https://rajarata.vercel.app/">Play free now</a>
+      <button class="btn btn-ghost" type="button" data-trailer>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Watch the trailer
+      </button>
+    </div>
+    <p class="hero-note">Free in your browser on PC and phone. No download, no account, no ads.</p>
+  </div>
+</section>
+
+<!-- what free means -->
+<section class="free" aria-label="Free to play">
+  <div class="free-in">
+    <div>
+      <h2>Free. The whole game.</h2>
+      <p>Every era, every story and online play with friends. There is nothing to buy and nothing locked.</p>
+    </div>
+    <ul class="free-list">
+      <li><strong>Opens in a browser</strong><span>Chrome, Edge, Safari or Firefox, on a computer or a phone held sideways.</span></li>
+      <li><strong>Online with friends</strong><span>Up to 8 players in one match. Share a room code, no sign-up.</span></li>
+      <li><strong>No ads, no purchases</strong><span>No pop-ups, no coins, no waiting timers.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- six eras, in order -->
+<section class="eras" id="eras" aria-labelledby="eras-h">
+  <div class="sec-head">
+    <h2 id="eras-h">Six eras of Lanka</h2>
+    <p>Start with a palace and a few villagers. Each era changes your soldiers, your buildings and the way your kingdom looks.</p>
+    <div class="era-nav">
+      <button type="button" class="round" data-era="-1" aria-label="Earlier era">‹</button>
+      <button type="button" class="round" data-era="1" aria-label="Later era">›</button>
+    </div>
+  </div>
+  <ol class="era-strip" id="era-strip" tabindex="0" aria-label="The six eras, scroll sideways">
+    <li class="era">
+      <img src="media/film-anuradhapura.webp" alt="White dagoba beside a lake, with villagers walking past" loading="lazy">
+      <div class="era-txt">
+        <span class="era-yr">377 BC</span>
+        <h3><span class="era-no">I</span> Anuradhapura</h3>
+        <p>Dig irrigation tanks, plant paddy fields and raise white dagobas. Spearmen, archers and horsemen guard the first cities.</p>
+        <p class="era-lm">Landmark: Sigiriya, the Lion Rock</p>
+      </div>
+    </li>
+    <li class="era">
+      <img src="media/film-polonnaruwa.webp" alt="A line of armoured war elephants and soldiers at sunset" loading="lazy">
+      <div class="era-txt">
+        <span class="era-yr">1055</span>
+        <h3><span class="era-no">II</span> Polonnaruwa</h3>
+        <p>War elephants, Angampora masters and watchtowers. Ayurveda halls heal your army and Vedarala walk beside it.</p>
+        <p class="era-lm">Landmark: Parakrama Samudra</p>
+      </div>
+    </li>
+    <li class="era">
+      <img src="media/film-kandy.webp" alt="Elephants and torch bearers in a night procession before a Kandyan palace" loading="lazy">
+      <div class="era-txt">
+        <span class="era-yr">1469</span>
+        <h3><span class="era-no">III</span> Kandy</h3>
+        <p>Kandyan guards, the first cannons and star-shaped bastions. Cinnamon gardens fill the treasury, and the Esala Perahera lights the night.</p>
+        <p class="era-lm">Landmark: Kandy Royal Palace</p>
+      </div>
+    </li>
+    <li class="era">
+      <img src="media/film-ceylon.webp" alt="A steam train crossing a stone arch bridge in green hills" loading="lazy">
+      <div class="era-txt">
+        <span class="era-yr">1815</span>
+        <h3><span class="era-no">IV</span> Ceylon</h3>
+        <p>Riflemen and dragoons, tea estates in the hills, hospitals that cure fever, and steam trains on the railway.</p>
+        <p class="era-lm">Landmarks: Nine Arch Bridge, Galle Lighthouse</p>
+      </div>
+    </li>
+    <li class="era">
+      <img src="media/film-modern.webp" alt="The Lotus Tower lit at night with helicopters flying past" loading="lazy">
+      <div class="era-txt">
+        <span class="era-yr">2027</span>
+        <h3><span class="era-no">V</span> Modern Lanka</h3>
+        <p>Tanks, armoured trucks and gunships. Air defence guns and bunkers hold the city while the airfield launches strikes.</p>
+        <p class="era-lm">Landmarks: Lotus Tower, Independence Hall</p>
+      </div>
+    </li>
+    <li class="era">
+      <img src="media/film-lanka3000.webp" alt="A white spire city with drones circling it" loading="lazy">
+      <div class="era-txt">
+        <span class="era-yr">3000</span>
+        <h3><span class="era-no">VI</span> Lanka 3000</h3>
+        <p>Hover tanks, drone swarms and laser archers. Shield domes protect the city of the future.</p>
+        <p class="era-lm">Landmark: the Sky Spire. Keep it standing for two minutes and you win.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- the storyteller and his eight stories -->
+<section class="story" id="story" aria-labelledby="story-h">
+  <div class="story-teller">
+    <img src="media/teller.webp" alt="The storyteller, a bearded man in Kandyan court dress" width="220" height="220" loading="lazy">
+    <blockquote>
+      <p>Sit down, sit down. Eight stories, each of them true in its heart. Which one shall we live again?</p>
+      <footer>The storyteller, who guides you through every game</footer>
+    </blockquote>
+  </div>
+  <div class="story-list">
+    <h2 id="story-h">Lanka's story</h2>
+    <p class="story-intro">Eight chapters from the island's history, each with its own goal and medals to win.</p>
+    <ol class="leaf">
+      <li><span>477</span><div><strong>Kashyapa's Rock</strong>Finish the palace on Sigiriya, then hold it when Prince Moggallana returns with an army.</div></li>
+      <li><span>1153</span><div><strong>Sea of Parakrama</strong>Drought grips the land. Dig four tanks and the great Parakrama Samudra in time.</div></li>
+      <li><span>1594</span><div><strong>Battle of Danture</strong>Ambush the Portuguese columns in the misty hill passes before they reach Kandy.</div></li>
+      <li><span>1640</span><div><strong>Spice Port of Galle</strong>Win the cinnamon trade against a rival merchant house while pirates raid from the sea.</div></li>
+      <li><span>1864</span><div><strong>Rails to the Hills</strong>Plant tea, raise the Nine Arch Bridge and make a fortune.</div></li>
+      <li><span>1985</span><div><strong>Mahaweli Waters</strong>Bring water and power to the dry zone with reservoirs and new farms.</div></li>
+      <li><span>1983–2009</span><div><strong>The Long War</strong>Protect the villages of the east, keep the hospital open and help families rebuild their homes.</div></li>
+      <li><span>3000</span><div><strong>Guardians of 3000</strong>Drone swarms test the island of the future. Hold the Sky Spire.</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ways to play -->
+<section class="modes" id="modes" aria-labelledby="modes-h">
+  <div class="sec-head">
+    <h2 id="modes-h">Ways to play</h2>
+    <p>Play alone against the computer, with computer allies, or online with friends on any device.</p>
+  </div>
+  <div class="mosaic">
+    <article class="tile tile-big">
+      <img src="media/g-battle.webp" alt="Two armies with war elephants clash on a beach" loading="lazy">
+      <div class="tile-txt">
+        <h3>Skirmish</h3>
+        <p>Six maps of the island: Lanka, Rama Setu, Gini Duwa, Rajarata, Hill Country and Southern Coast. Play one against one up to four against four, or every king for himself. Four difficulty levels, from gentle to a computer that plans its attacks.</p>
+      </div>
+    </article>
+    <article class="tile">
+      <img class="soft" src="media/m-skirmish.webp" alt="The match setup screen with map, team size and difficulty" loading="lazy">
+      <div class="tile-txt">
+        <h3>Online with friends</h3>
+        <p>Create a room and send the code. Friends join from a phone or a PC, the computer fills empty seats, and anyone who drops out can rejoin.</p>
+      </div>
+    </article>
+    <article class="tile">
+      <img src="media/g-era1.webp" alt="An early village with paddy fields and the Sigiriya rock" loading="lazy">
+      <div class="tile-txt">
+        <h3>Survival</h3>
+        <p>Every wave is bigger than the last. Build walls, towers and spike pits, and see how long your kingdom stands.</p>
+      </div>
+    </article>
+    <article class="tile">
+      <img class="soft" src="media/m-title.webp" alt="The Rajarata title menu" loading="lazy">
+      <div class="tile-txt">
+        <h3>Challenges</h3>
+        <p>First Harvest, Growing Village, Gem Rush, Defend Sigiriya and Kandula's Charge. Race the clock for bronze, silver and gold.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- night, demons, rituals -->
+<section class="world" id="world" aria-labelledby="world-h">
+  <img class="world-bg" src="media/film-mahasona.webp" alt="" loading="lazy">
+  <div class="world-in">
+    <h2 id="world-h">When the drums stop, Mahasona walks</h2>
+    <p>Days turn to night and the monsoon rolls in. After dark the demon Mahasona comes out of the trees for your villagers. Ring the palace bell, light the Thovil ground, and dance the old rituals to drive him back.</p>
+    <ul class="rites">
+      <li><strong>Sanni Yakuma</strong> cures fever and blesses your people.</li>
+      <li><strong>Kohomba Kankariya</strong> brings a rich harvest.</li>
+      <li><strong>Gara Yakuma</strong> protects your town from harm.</li>
+      <li><strong>Mahasona Samayama</strong> burns the demon and guards your land for three nights.</li>
+      <li><strong>Esala Perahera</strong> sends elephants and dancers around the palace, and everyone works faster.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- the kingdom up close -->
+<section class="build" aria-labelledby="build-h">
+  <div class="build-pic">
+    <img src="media/g-ui.webp" alt="The game screen: a Kandyan town with soldiers, the map and the command bar" loading="lazy">
+  </div>
+  <div class="build-txt">
+    <h2 id="build-h">Your kingdom, your army</h2>
+    <dl class="feats">
+      <dt>A hero who leads</dt>
+      <dd>Dutugemunu in the first era, a star commander in the last. His lion's roar stuns every enemy around him.</dd>
+      <dt>Treasures in old shrines</dt>
+      <dd>Healing oil, the war conch, palm-leaf maps and the Lion flag wait in the jungle for whoever gets there first.</dd>
+      <dt>Soldiers who grow</dt>
+      <dd>Win fights and your soldiers become veterans, champions and legends.</dd>
+      <dt>Scouts and healers</dt>
+      <dd>Scouts explore the land on their own. Vedarala walk with your army and heal the wounded.</dd>
+      <dt>Defences that hold</dt>
+      <dd>Walls and gates, hidden spike pits, bastions with cannons, bunkers and, in the far future, shield domes.</dd>
+      <dt>Allies who listen</dt>
+      <dd>Mark a spot on the map and computer allies come to help, or join your attack.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- pictures -->
+<section class="gallery" aria-labelledby="gal-h">
+  <h2 id="gal-h" class="sec-title">From the game</h2>
+  <div class="shots">
+    <button type="button" class="shot" data-full="media/g-era6.webp"><img src="media/g-era6.webp" alt="A city of the year 3000 with the Sky Spire and shield domes" loading="lazy"></button>
+    <button type="button" class="shot" data-full="media/g-era5.webp"><img src="media/g-era5.webp" alt="A modern base with the Lotus Tower, tanks and an airfield" loading="lazy"></button>
+    <button type="button" class="shot" data-full="media/g-night.webp"><img src="media/g-night.webp" alt="Mahasona walking into a village at night" loading="lazy"></button>
+    <button type="button" class="shot" data-full="media/g-perahera.webp"><img src="media/g-perahera.webp" alt="A Kandyan palace at night with fires burning" loading="lazy"></button>
+    <button type="button" class="shot" data-full="media/m-story.webp"><img src="media/m-story.webp" alt="The story menu with eight chapters" loading="lazy"></button>
+    <button type="button" class="shot" data-full="media/film-sigiriya.webp"><img src="media/film-sigiriya.webp" alt="Sigiriya rock with a palace on top, from the opening film" loading="lazy"></button>
+  </div>
+</section>
+
+<!-- where to play -->
+<section class="platforms" id="platforms" aria-labelledby="plat-h">
+  <h2 id="plat-h" class="sec-title">Where to play</h2>
+  <div class="plat">
+    <div class="plat-item plat-now">
+      <h3>Browser</h3>
+      <p>On any computer or phone. Nothing to install, and the game keeps working offline once it has loaded.</p>
+      <a class="btn btn-gold" href="https://rajarata.vercel.app/">Play free now</a>
+    </div>
+    <div class="plat-item">
+      <h3>Android</h3>
+      <p>An app for phones and tablets, on its way to Google Play.</p>
+      <span class="soon">Coming soon</span>
+    </div>
+    <div class="plat-item">
+      <h3>Windows</h3>
+      <p>A download for PC that runs in its own window, with no browser needed.</p>
+      <span class="soon">Coming soon</span>
+    </div>
+  </div>
+</section>
+
+<!-- last call -->
+<section class="last">
+  <img class="last-bg" src="media/film-army.webp" alt="" loading="lazy">
+  <div class="last-in">
+    <h2>The page is still empty. Write it.</h2>
+    <a class="btn btn-gold btn-lg" href="https://rajarata.vercel.app/">Play Rajarata free</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="media/icon.png" alt="" width="44" height="44">
+      <div>
+        <strong>Rajarata</strong>
+        <span>Developed by Harith Malan</span>
+      </div>
+    </div>
+    <p class="credits">Music by Kevin MacLeod (incompetech.com), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Film music: "Voices of Bulgaria" by NoToneTyrone, licensed under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The storyteller's voice was made with the Kokoro open speech model. Buildings, units and the film were modelled in Blender for this game.</p>
+    <p class="foot-links"><a href="https://rajarata.vercel.app/">Play</a><a href="https://rajarata.vercel.app/privacy.html">Privacy policy</a><span>© 2026 Harith Malan</span></p>
+  </div>
+</footer>
+
+<!-- trailer with sound -->
+<dialog class="modal" id="trailer" aria-label="Rajarata trailer">
+  <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+  <video controls playsinline preload="none" src="media/trailer.mp4" poster="media/film-lanka.webp"></video>
+</dialog>
+
+<!-- a picture, large -->
+<dialog class="modal" id="lightbox" aria-label="Picture">
+  <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+  <img alt="">
+</dialog>
+
+<script src="main.js"></script>
+</body>
+</html>

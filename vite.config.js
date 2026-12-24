@@ -13,8 +13,9 @@ export default defineConfig({
       workbox: {
         // the game itself is stored at once; big files are stored the first time they are used
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}', 'snd/*.mp3'],
-        globIgnores: ['units/**'],
+        globIgnores: ['units/**', 'about/**'], // the website at /about/ is not part of the game's offline copy
         maximumFileSizeToCacheInBytes: 4e6,
+        navigateFallbackDenylist: [/\/about(\/|$)/], // the website opens as itself, not as the game
         runtimeCaching: [
           { urlPattern: /\/units\/.+\.webp$/, handler: 'CacheFirst', options: { cacheName: 'units', expiration: { maxEntries: 90 } } },
         ],
