@@ -11,3 +11,9 @@ android/.gradle/
 android/build/
 release/
 *.rar
+# finished apps and archives: share them through GitHub Releases, not the repo
+*.apk
+*.aab
+*.exe
+*.zip
+*.7z
